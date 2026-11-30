@@ -31,10 +31,24 @@ Typical commands for the workflow:
 ```bash
 terraform init     # Initialize: install providers
 terraform plan     # Plan: preview changes
+terraform validate # Validate: check config
 terraform apply    # Apply: make the changes
 ```
 
-# Providers
+# State Management
 
-- 
+The state file (`terraform.tfstate`) maintains a detailed record of the 
+current state of managed resources.
+
+This state file can be stored locally or remotely, with remote storage options 
+enabling collaboration by sharing the state across teams and environments.
+
+# AWS Login
+
+```bash
+aws sso login
+```
+
+
+
 
