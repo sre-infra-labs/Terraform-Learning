@@ -2,6 +2,10 @@
 
 Terraform is an open-source `infrastructure as code (IaC)` tool.
 
+> [!NOTE]
+> Following settings has been enabled to remove AI Inline Code Suggestions for learning purpose
+> `Github Copilot: Toggle (Enable/Disable) Inline Suggestions`
+
 # What is IaC?
 
 IaC allows you to build, change, and manage your infrastruture in a safe,
