@@ -13,6 +13,8 @@ terraform {
     bucket = "backups--ajaydwivedi"
     key = "tf-backups/aws-vpc-ec2-nginx.tfstate"
     region = "ap-south-1"
+    use_lockfile = true
+    encrypt = true
   }
 }
 

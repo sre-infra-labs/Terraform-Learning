@@ -9,6 +9,8 @@ terraform {
     bucket = "backups--ajaydwivedi"
     key = "tf-backups/aws-IAM-management.tfstate"
     region = "ap-south-1"
+    # use_lockfile = true # disable this to obtain password from state file
+    encrypt = true
   }
 }
 

@@ -9,6 +9,8 @@ terraform {
     bucket = "backups--ajaydwivedi"
     key = "tf-backups/aws-data-sources.tfstate"
     region = "ap-south-1"
+    use_lockfile = true
+    encrypt = true
   }
 }
 
