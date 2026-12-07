@@ -89,6 +89,36 @@ terraform plan -generate-config-out=generated.tf   # optionally draft the resour
 terraform apply
 ```
 
+## Workspaces
+
+Workspaces let one configuration keep several independent state files, for example `dev`, `staging` and `prod`. Every configuration starts in the `default` workspace.
+
+```bash
+terraform workspace show                 # Show the current workspace
+terraform workspace list                 # List workspaces (* marks the current one)
+terraform workspace new dev              # Create a workspace and switch to it
+terraform workspace select dev           # Switch to an existing workspace
+terraform workspace select -or-create prod  # Switch, creating the workspace if needed
+terraform workspace delete dev           # Delete an empty workspace
+terraform workspace delete -force staging  # Delete even if it still tracks resources
+```
+
+Deleting a workspace does not destroy its resources. Run `terraform destroy` in the workspace first, or `-force` will make Terraform forget them. Terraform refuses to delete a workspace that still tracks resources unless you pass `-force`.
+
+Use `terraform.workspace` in your configuration to vary settings per environment:
+
+```hcl
+locals {
+  instance_type = terraform.workspace == "prod" ? "t3.medium" : "t3.micro"
+}
+```
+
+Notes:
+
+- With the local backend, the `default` workspace keeps its state in `terraform.tfstate`. Other workspaces keep theirs in `terraform.tfstate.d/<workspace>/terraform.tfstate`. The `*.tfstate` rules in `.gitignore` cover both.
+- With a remote backend such as S3, each workspace's state is stored under its own key.
+- Workspaces share the same code and provider configuration. For environments that need different accounts or strict isolation, use separate directories or backends instead.
+
 # Terraform Variables
 
 Terraform reads input variable values from several sources. When the same
