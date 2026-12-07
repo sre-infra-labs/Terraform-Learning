@@ -48,6 +48,47 @@ current state of managed resources.
 This state file can be stored locally or remotely, with remote storage options 
 enabling collaboration by sharing the state across teams and environments.
 
+Common state commands:
+
+```bash
+terraform state list                              # List all resources in the state
+terraform state show <resource_address>           # Show details of a specific resource
+terraform state mv <source_address> <destination_address>  # Move a resource to a different address
+terraform state rm <resource_address>             # Remove a resource from the state
+terraform state pull                              # Pull the current state
+terraform state push <state_file>                 # Push a local state file to the remote backend
+terraform state                                   # List all state commands
+```
+
+## Importing Existing Resources
+
+`terraform import` brings a resource that already exists in your cloud account under Terraform management by adding it to the state. It does not generate configuration, so you must write a matching `resource` block first.
+
+```bash
+# 1. Write an empty-ish resource block, e.g. resource "aws_s3_bucket" "main" {}
+# 2. Import it by its provider-specific ID (for an S3 bucket, the bucket name)
+terraform import aws_s3_bucket.main backups--ajaydwivedi
+terraform state list
+terraform state show aws_s3_bucket.main
+
+# 3. Run plan and adjust the config until it shows no changes
+terraform plan
+```
+
+Terraform 1.5+ can also import declaratively with an `import` block, which can be reviewed in a plan:
+
+```hcl
+import {
+  to = aws_s3_bucket.main
+  id = "backups--ajaydwivedi"
+}
+```
+
+```bash
+terraform plan -generate-config-out=generated.tf   # optionally draft the resource config
+terraform apply
+```
+
 # Terraform Variables
 
 Terraform reads input variable values from several sources. When the same
