@@ -3,6 +3,10 @@ Video course - `Master TERRAFORM in ONE VIDEO with AWS | DevOps For Beginners [H
 
 Terraform is an open-source `infrastructure as code (IaC)` tool.
 
+## Terraform with Floci
+
+https://floci.io/floci/getting-started/terraform/
+
 > [!NOTE]
 > Following settings has been enabled to remove AI Inline Code Suggestions for learning purpose
 > `Github Copilot: Toggle (Enable/Disable) Inline Suggestions`
