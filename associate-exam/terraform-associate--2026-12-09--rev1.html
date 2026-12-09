@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saanvi – Terraform Associate Practice Exam</title>
+<style>
+:root{
+  --bg:#f6f7fb; --card:#ffffff; --text:#1c2230; --muted:#5b6475; --line:#d9deea;
+  --accent:#5c4ee5; --ok:#17794a; --ok-bg:#e6f5ec; --bad:#b42318; --bad-bg:#fdecea;
+  --info:#1d4ed8; --warn:#8a5a00; --warn-bg:#fff4d6;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#12151c; --card:#1b2030; --text:#e7eaf3; --muted:#9aa3b8; --line:#2f3850;
+    --accent:#8b7dff; --ok:#5fd394; --ok-bg:#15352a; --bad:#ff8a80; --bad-bg:#3a1d1d;
+    --info:#8ab4ff; --warn:#f5c95c; --warn-bg:#3a3117;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12151c; --card:#1b2030; --text:#e7eaf3; --muted:#9aa3b8; --line:#2f3850;
+  --accent:#8b7dff; --ok:#5fd394; --ok-bg:#15352a; --bad:#ff8a80; --bad-bg:#3a1d1d;
+  --info:#8ab4ff; --warn:#f5c95c; --warn-bg:#3a3117;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+main{max-width:900px;margin:0 auto;padding:0 16px 48px}
+@media (max-width:480px){ main{padding:0 12px 48px} }
+.hidden{display:none !important}
+h1{font-size:1.5rem;margin:20px 0 4px}
+.subtitle{color:var(--muted);margin:0 0 12px}
+.topbar{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px}
+.topbar button.tab{background:none;border:1px solid transparent}
+.topbar button.tab.active{border-color:var(--accent);color:var(--accent);font-weight:600}
+.timed{display:inline-flex;gap:6px;align-items:center;color:var(--muted);font-size:.95rem}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--warn-bg);color:var(--warn)}
+.timer.urgent{background:var(--bad-bg);color:var(--bad)}
+#topbar-status{color:var(--muted);font-size:.9rem;flex-basis:100%}
+button{font:inherit;padding:7px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.secondary{background:var(--card);color:var(--accent)}
+button.danger{background:var(--card);color:var(--bad);border-color:var(--bad)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],input[type=datetime-local]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--text)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.intro ul{margin:6px 0 0 18px;padding:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q.ok{border-left:6px solid var(--ok)}
+.q.bad{border-left:6px solid var(--bad)}
+.qhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:.9rem}
+.qnum{font-weight:700}
+.obj{color:var(--muted)}
+.qtype{color:var(--info);font-size:.9rem;margin-top:2px}
+.qtext{margin:8px 0;font-size:1.02rem}
+.opt{display:block;padding:6px 8px;border-radius:8px;cursor:pointer}
+.opt:hover{background:var(--bg)}
+.letter{font-weight:600;margin-right:2px}
+.feedback{margin-top:10px;padding:10px 12px;border-radius:8px;font-size:.95rem}
+.feedback.ok{background:var(--ok-bg)}
+.feedback.bad{background:var(--bad-bg)}
+.feedback p{margin:4px 0}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:.95rem;vertical-align:top}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.85rem;font-weight:600}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.note{color:var(--muted);font-size:.9rem}
+.lock{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50}
+.lock .box{background:var(--card);color:var(--text);padding:24px;border-radius:14px;max-width:440px;margin:16px}
+</style>
+</head>
+<body>
+
+<nav class="topbar" id="topbar">
+  <button class="tab active" data-view="exam">Exam</button>
+  <button class="tab" data-view="history">My Results</button>
+  <label class="timed"><input type="checkbox" id="timed"> Timed exam (60 min)</label>
+  <span id="timer" class="timer hidden" aria-live="polite"></span>
+  <button id="save-all" class="secondary">Save progress</button>
+  <span id="topbar-status" aria-live="polite"></span>
+</nav>
+
+<main>
+  <h1>Terraform Associate Practice Exam – <span id="header-name">Saanvi</span></h1>
+  <p class="subtitle">Unofficial practice set • 57 questions • 60 minutes • Objectives 1–8 of the Terraform Associate (004) exam content list</p>
+
+  <!-- ============ EXAM VIEW ============ -->
+  <section id="view-exam" class="view">
+    <div class="card intro">
+      <div class="row">
+        <label>Student name <input type="text" id="name" value="Saanvi"></label>
+      </div>
+      <div class="row">
+        <label>Date and time of this attempt <input type="datetime-local" id="exam-when"></label>
+      </div>
+      <ul class="note">
+        <li>Each question has one correct response, or several for “multiple answer” questions (the question says how many to pick).</li>
+        <li>Answers save in this browser as you go. Use <b>Save progress</b> in the top bar to save manually.</li>
+        <li>Tick <b>Timed exam</b> to run a 60-minute clock. When it reaches 00:00 the session locks, progress is saved and the exam is submitted automatically.</li>
+        <li>Answers and explanations are shown after you submit.</li>
+      </ul>
+    </div>
+
+    <div id="questions"></div>
+
+    <div class="row">
+      <button id="submit">Submit exam</button>
+      <button id="clear" class="secondary">Clear answers</button>
+      <span id="draft-status" class="note" aria-live="polite"></span>
+    </div>
+    <div id="result"></div>
+  </section>
+
+  <!-- ============ HISTORY VIEW ============ -->
+  <section id="view-history" class="view hidden">
+    <div class="card">
+      <h2 style="margin-top:0">Summary</h2>
+      <div class="wrap">
+        <table>
+          <thead><tr><th>Attempts</th><th>Best %</th><th>Latest score</th></tr></thead>
+          <tbody id="summary-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">All attempts (newest first)</h2>
+      <div class="wrap">
+        <table>
+          <thead><tr><th>Date and time entered</th><th>Student</th><th>Mode</th><th>Score</th><th></th></tr></thead>
+          <tbody id="attempts-body"></tbody>
+        </table>
+      </div>
+      <p class="note" id="empty-note"></p>
+      <div class="row">
+        <button id="download" class="secondary">Download results (.json)</button>
+        <button id="clear-results" class="danger">Clear all results</button>
+      </div>
+      <div class="row">
+        <label>Import results file <input type="file" id="import-file" accept=".json"></label>
+      </div>
+      <p class="note" id="import-status" aria-live="polite"></p>
+    </div>
+    <div class="card hidden" id="detail-card"></div>
+  </section>
+</main>
+
+<div id="lock" class="lock hidden" role="alertdialog" aria-modal="true">
+  <div class="box">
+    <h2 style="margin-top:0">Time is up</h2>
+    <p>The session is locked. Your answers were saved and the exam was submitted automatically.</p>
+    <p class="note" id="lock-note"></p>
+    <button id="lock-close">View results</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   Constants (spec section 2.1 / 6 / 8)
+   ============================================================ */
+const ASSESSMENT_ID = "terraform-associate--2026-12-09--rev1";
+const STORE_KEY = "saanvi-terraform-associate-results-v1";
+const DRAFT_PREFIX = "saanvi-terraform-associate-draft-v1-" + ASSESSMENT_ID + "-";
+const DRAFT_KEY = DRAFT_PREFIX + "exam";
+const TIME_LIMIT_MIN = 60;
+const PASS_PCT = 70;   /* practice threshold only; see README--specs.md */
+
+const OBJECTIVES = {
+  1: "Infrastructure as code (IaC) with Terraform",
+  2: "Terraform fundamentals",
+  3: "Core Terraform workflow",
+  4: "Terraform configuration",
+  5: "Terraform modules",
+  6: "Terraform state management",
+  7: "Maintain infrastructure with Terraform",
+  8: "HCP Terraform"
+};
+
+/* ============================================================
+   Helper functions (function declarations, spec 9.1)
+   ============================================================ */
+function $(id) { return document.getElementById(id); }
+function pad(n) { return String(n).padStart(2, "0"); }
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function localNowValue() {
+  const d = new Date();
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 16);
+}
+function hhmmNow() { const d = new Date(); return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+function fmtClock(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return pad(Math.floor(s / 60)) + ":" + pad(s % 60);
+}
+function studentName() { return $("name").value.trim() || "Student"; }
+function safeGet(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+function safeSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; } }
+function safeRemove(key) { try { localStorage.removeItem(key); } catch (e) {} }
+function downloadJson(name, obj) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function optionsOf(q) { return q.type === "tf" ? ["True", "False"] : q.options; }
+function isAnswered(v) { return v !== null && v !== undefined && !(Array.isArray(v) && v.length === 0); }
+function formatGiven(q, given) {
+  if (!isAnswered(given)) return "(no answer)";
+  const opts = optionsOf(q);
+  if (q.type === "multi") return given.map(i => opts[i]).join("; ");
+  return opts[given];
+}
+function formatCorrect(q) {
+  const opts = optionsOf(q);
+  if (q.type === "multi") return q.answers.map(i => opts[i]).join("; ");
+  return opts[q.answer];
+}
+function isCorrect(q, given) {
+  if (!isAnswered(given)) return false;
+  if (q.type === "multi") {
+    return Array.isArray(given) && given.length === q.answers.length && q.answers.every(a => given.includes(a));
+  }
+  return given === q.answer;
+}
+function normaliseAnswer(q, v) {
+  const n = optionsOf(q).length;
+  if (q.type === "multi") {
+    if (!Array.isArray(v)) return null;
+    const clean = [...new Set(v.filter(x => Number.isInteger(x) && x >= 0 && x < n))].sort((a, b) => a - b);
+    return clean.length ? clean : null;
+  }
+  return Number.isInteger(v) && v >= 0 && v < n ? v : null;
+}
+function typeLabel(q) {
+  if (q.type === "tf") return "True or false";
+  if (q.type === "mcq") return "Multiple choice – choose 1 correct response";
+  return "Multiple answer – pick the " + q.answers.length + " correct responses below";
+}
+
+/* ============================================================
+   Question data (57 questions, objectives 1–8)
+   answer = index (mcq, tf: 0 = True, 1 = False)
+   answers = indices (multi); the number of entries is the number to pick
+   ============================================================ */
+const QUESTIONS = [
+  /* ---- Objective 1: IaC ---- */
+  { obj: 1, type: "tf", q: "Infrastructure as code files can be stored in version control and reviewed in the same way as application code.", answer: 0,
+    explain: "Storing definitions in version control gives history, review and a record of who changed what." },
+  { obj: 1, type: "mcq", q: "Which problem does infrastructure as code most directly reduce compared with making changes by hand in a cloud console?",
+    options: ["Configuration drift caused by undocumented manual changes", "The need for a cloud account", "The number of regions a provider supports", "The price of compute instances"], answer: 0,
+    explain: "When every change is written in code and applied from it, undocumented manual edits are less likely to build up." },
+  { obj: 1, type: "mcq", q: "What does it mean that Terraform is cloud-agnostic?",
+    options: ["It can only manage one cloud at a time", "The same workflow and language can manage resources across many providers", "It replaces the cloud provider APIs", "It runs only on Linux machines"], answer: 1,
+    explain: "The workflow and configuration language stay the same while providers handle each platform." },
+  { obj: 1, type: "tf", q: "A terraform plan run makes no changes to real infrastructure.", answer: 0,
+    explain: "Plan shows the proposed changes. Only apply (or destroy) changes the real objects." },
+  { obj: 1, type: "multi", q: "Which are benefits of managing infrastructure with Terraform rather than manual steps? Pick the 2 correct responses below.",
+    options: ["Repeatable deployments from the same code", "Changes are hidden from reviewers", "A preview of changes before they are made", "It removes the need to understand the platform"], answers: [0, 2],
+    explain: "Repeatable code and a plan preview are core benefits. Hidden changes and no need to understand the platform are not." },
+
+  /* ---- Objective 2: Terraform fundamentals ---- */
+  { obj: 2, type: "mcq", q: "What is the purpose of a provider alias?",
+    options: ["It renames the provider binary", "It lets one configuration use the same provider more than once, for example in two regions", "It hides the provider credentials", "It replaces the required_providers block"], answer: 1,
+    explain: "Aliased provider configurations let a single configuration target several regions or accounts with one provider." },
+  { obj: 2, type: "tf", q: "Terraform Core and providers are released and versioned independently.", answer: 0,
+    explain: "Core and each provider have their own release cycles, which is why version constraints are set for each provider." },
+  { obj: 2, type: "mcq", q: "Which command shows the Terraform version together with the versions of the providers installed for the working directory?",
+    options: ["terraform version", "terraform show", "terraform validate", "terraform graph"], answer: 0,
+    explain: "terraform version prints the Core version and lists the provider plugins selected for the configuration." },
+  { obj: 2, type: "mcq", q: "Which file does terraform init create to record the exact provider versions and checksums selected?",
+    options: ["terraform.lock.hcl", "terraform.tfvars", "terraform.tfstate", ".terraformrc"], answer: 0,
+    explain: "The dependency lock file records the selected provider versions so later runs use the same ones." },
+  { obj: 2, type: "multi", q: "Which statements about the dependency lock file are correct? Pick the 2 correct responses below.",
+    options: ["It should usually be committed to version control", "It records provider versions and checksums", "It stores the resource state", "It is created by terraform apply -destroy"], answers: [0, 1],
+    explain: "The lock file is committed so every run selects the same provider builds. It does not hold state." },
+  { obj: 2, type: "tf", q: "Terraform creates independent resources in parallel, following the dependency graph it builds from references.", answer: 0,
+    explain: "Resources that do not depend on each other can be created at the same time, up to the parallelism limit." },
+
+  /* ---- Objective 3: Core workflow ---- */
+  { obj: 3, type: "mcq", q: "Which command shows the execution plan without applying it?",
+    options: ["terraform plan", "terraform apply -plan-only", "terraform check", "terraform preview"], answer: 0,
+    explain: "terraform plan proposes changes and makes none." },
+  { obj: 3, type: "tf", q: "Applying a saved plan file with terraform apply tfplan asks for interactive approval again before it makes changes.", answer: 1,
+    explain: "A saved plan is applied as reviewed. The interactive approval prompt is not shown again." },
+  { obj: 3, type: "mcq", q: "Which flag makes terraform fmt report files that are not formatted and exit with an error, without changing them?",
+    options: ["-check", "-strict", "-verify", "-dry-run"], answer: 0,
+    explain: "-check is useful in CI pipelines to enforce formatting." },
+  { obj: 3, type: "multi", q: "Which commands are commonly run in a CI check before Terraform changes are merged? Pick the 2 correct responses below.",
+    options: ["terraform fmt -check", "terraform validate", "terraform destroy", "terraform state rm"], answers: [0, 1],
+    explain: "Format and validation checks are read-only. Destroy and state rm would change infrastructure or state." },
+  { obj: 3, type: "mcq", q: "What happens when you run terraform apply without a saved plan file?",
+    options: ["Terraform creates a new plan, shows it, and asks for approval before applying", "Terraform applies without showing any changes", "Terraform only refreshes the state", "Terraform stops and asks for a plan file"], answer: 0,
+    explain: "Apply builds a fresh plan and waits for approval unless -auto-approve is set." },
+  { obj: 3, type: "tf", q: "terraform validate needs valid cloud credentials and a live connection to the provider's API to run.", answer: 1,
+    explain: "Validate checks the configuration syntax and internal consistency. It does not call the provider APIs for real objects." },
+  { obj: 3, type: "mcq", q: "Which command should you run first in a new working directory that declares a backend and providers?",
+    options: ["terraform init", "terraform apply", "terraform state list", "terraform destroy"], answer: 0,
+    explain: "init sets up the backend and downloads providers and modules before any other command can work." },
+
+  /* ---- Objective 4: Configuration ---- */
+  { obj: 4, type: "mcq", q: "Which built-in function joins the elements of a list into one string with a separator?",
+    options: ["join", "concat", "split", "format"], answer: 0,
+    explain: "join(separator, list) returns a single string. concat combines lists, and split does the reverse of join." },
+  { obj: 4, type: "tf", q: "Local values are declared in a locals block and can refer to other locals, variables and resources.", answer: 0,
+    explain: "Locals are named expressions inside the configuration. They can reference other values." },
+  { obj: 4, type: "mcq", q: "What does the expression var.region refer to?",
+    options: ["The input variable named region", "A local value named region", "A data source named region", "An output named region"], answer: 0,
+    explain: "The var. prefix refers to an input variable." },
+  { obj: 4, type: "mcq", q: "Which argument of a variable block sets the value used when no other value is supplied?",
+    options: ["default", "value", "initial", "fallback"], answer: 0,
+    explain: "default supplies a value when none is passed by -var, a variable file or an environment variable." },
+  { obj: 4, type: "tf", q: "A dynamic block can generate repeated nested blocks from a collection.", answer: 0,
+    explain: "dynamic blocks with for_each create nested blocks such as ingress rules from a list or map." },
+  { obj: 4, type: "mcq", q: "Which lifecycle setting stops terraform destroy from removing a resource?",
+    options: ["prevent_destroy = true", "depends_on = [destroy]", "count = 0", "sensitive = true"], answer: 0,
+    explain: "prevent_destroy makes Terraform return an error instead of destroying the resource." },
+  { obj: 4, type: "multi", q: "Which expressions are valid in Terraform configuration? Pick the 2 correct responses below.",
+    options: ["for expressions that transform lists or maps", "Conditional expressions in the form condition ? a : b", "while loops that run until a condition changes", "goto statements that jump between blocks"], answers: [0, 1],
+    explain: "for expressions and conditional expressions are part of the language. Loops with while and goto are not." },
+  { obj: 4, type: "mcq", q: "Which block records a refactor, such as renaming a resource, so that state moves without the object being destroyed?",
+    options: ["moved", "import", "migrate", "rename"], answer: 0,
+    explain: "A moved block tells Terraform the new address of an existing object, so it is not destroyed and recreated." },
+  { obj: 4, type: "tf", q: "A removed block (Terraform 1.7 and later) can take a resource out of state without destroying the real object.", answer: 0,
+    explain: "Setting lifecycle destroy = false in a removed block drops the object from state and leaves it in place." },
+  { obj: 4, type: "mcq", q: "Which block declares that an existing object should be imported into state from configuration (Terraform 1.5 and later)?",
+    options: ["import", "data", "include", "existing"], answer: 0,
+    explain: "An import block with id and to arguments brings an existing object under management on the next plan and apply." },
+  { obj: 4, type: "mcq", q: "Which built-in function reads a local file and returns its contents as a string?",
+    options: ["file()", "read()", "fileread()", "loadfile()"], answer: 0,
+    explain: "file(path) returns the contents of a file. templatefile() also renders variables into the text." },
+  { obj: 4, type: "multi", q: "Which statements about sensitive values are correct? Pick the 2 correct responses below.",
+    options: ["Marking an output sensitive hides its value in plan and apply output", "Sensitive values are encrypted in the state file by default", "The value can still be read with terraform output", "Sensitive arguments are kept from the provider API"], answers: [0, 2],
+    explain: "sensitive hides values in CLI output, but terraform output still prints them and state keeps them in plain text unless the backend protects it." },
+
+  /* ---- Objective 5: Modules ---- */
+  { obj: 5, type: "mcq", q: "Which module source format is used for modules in the public Terraform Registry?",
+    options: ["namespace/name/provider, for example terraform-aws-modules/vpc/aws", "A bare file name", "A URL to a zip file only", "A container image name"], answer: 0,
+    explain: "Registry sources use the namespace/name/provider form, with an optional version argument." },
+  { obj: 5, type: "tf", q: "A child module can read resources created in its parent module directly, without them being passed in as inputs.", answer: 1,
+    explain: "Modules are isolated. Values move between a parent and a child through input variables and outputs." },
+  { obj: 5, type: "mcq", q: "Which block lets a module expose a value to the configuration that calls it?",
+    options: ["output", "export", "return", "value"], answer: 0,
+    explain: "Outputs in a child module are read by the caller as module.<name>.<output>." },
+  { obj: 5, type: "multi", q: "Which statements about module versions are correct? Pick the 2 correct responses below.",
+    options: ["The version argument applies to modules from a registry", "A git source can pin a tag or commit with the ref query argument", "The version argument can be used with a local path source", "Modules are always fetched at the newest version"], answers: [0, 1],
+    explain: "Registry modules take a version constraint, and git sources can pin a ref. Local paths have no version, and Terraform does not pick the newest version automatically." },
+  { obj: 5, type: "mcq", q: "What does terraform get do?",
+    options: ["Downloads or updates the module sources the configuration uses", "Reads the current state", "Retrieves provider credentials", "Creates a saved plan"], answer: 0,
+    explain: "terraform get installs or updates modules. terraform init also does this, along with setting up providers and the backend." },
+  { obj: 5, type: "tf", q: "The count and for_each meta-arguments can be used on a module block.", answer: 0,
+    explain: "A module block can create several instances of the same module, each with its own state addresses." },
+
+  /* ---- Objective 6: State management ---- */
+  { obj: 6, type: "mcq", q: "Which command lists the resource addresses recorded in the state?",
+    options: ["terraform state list", "terraform state show-all", "terraform state get", "terraform state print"], answer: 0,
+    explain: "terraform state list prints one address per managed object." },
+  { obj: 6, type: "tf", q: "terraform state mv can move a resource to a new address within the same state.", answer: 0,
+    explain: "state mv renames an address in state. Moved blocks are the configuration-based alternative." },
+  { obj: 6, type: "mcq", q: "Which block in the terraform block configures where Terraform stores state?",
+    options: ["backend", "state", "storage", "remote"], answer: 0,
+    explain: "The backend block sits inside terraform { }. Changing it requires init, and -migrate-state moves existing state." },
+  { obj: 6, type: "multi", q: "Which are good practices for protecting state? Pick the 2 correct responses below.",
+    options: ["Restrict who can access the state storage location", "Commit terraform.tfstate to a public repository", "Enable encryption and versioning on the state storage", "Share the local state file by email"], answers: [0, 2],
+    explain: "State can contain sensitive values, so limit access, encrypt it and keep versions. Public or emailed copies expose it." },
+  { obj: 6, type: "mcq", q: "What does terraform force-unlock do?",
+    options: ["Removes a stuck state lock after you confirm no run is still using it", "Deletes the state file", "Disables the backend", "Unlocks the provider plugins"], answer: 0,
+    explain: "Use it only when a lock is stuck and no other run is active, because it can allow conflicting changes." },
+  { obj: 6, type: "tf", q: "CLI workspaces (terraform workspace) give each workspace its own separate state.", answer: 0,
+    explain: "Each workspace keeps a separate state file under the same configuration, which is useful for environments." },
+
+  /* ---- Objective 7: Maintain infrastructure ---- */
+  { obj: 7, type: "mcq", q: "Which command prints the value of an output after an apply?",
+    options: ["terraform output", "terraform value", "terraform show -outputs", "terraform read"], answer: 0,
+    explain: "terraform output shows the output values recorded in state." },
+  { obj: 7, type: "tf", q: "terraform import adds an existing object to state, and a matching resource block must exist in the configuration.", answer: 0,
+    explain: "Import links an existing object to an address. Without a matching resource block, the next plan cannot manage it." },
+  { obj: 7, type: "mcq", q: "Which plan flag makes Terraform exit with code 2 when changes are present, 0 when there are none and 1 on error?",
+    options: ["-detailed-exitcode", "-exit-code", "-check-changes", "-changes-only"], answer: 0,
+    explain: "-detailed-exitcode lets scripts tell apart no changes, changes present and errors." },
+  { obj: 7, type: "mcq", q: "Which practice helps catch drift early?",
+    options: ["Running a plan on a schedule and alerting when it shows changes", "Turning off state locking", "Deleting the lock file", "Removing all outputs"], answer: 0,
+    explain: "A scheduled plan shows differences between code and real infrastructure before they cause problems." },
+  { obj: 7, type: "multi", q: "Which are ways to change a resource's address in state without destroying the real object? Pick the 2 correct responses below.",
+    options: ["A moved block in the configuration", "terraform state mv", "terraform destroy -target", "terraform taint"], answers: [0, 1],
+    explain: "moved blocks and state mv both keep the object. Destroy removes it, and taint marks it for replacement." },
+  { obj: 7, type: "tf", q: "If the state file is lost, Terraform can rebuild it automatically from the cloud provider's inventory.", answer: 1,
+    explain: "Terraform does not reconstruct state from a provider. Recover from a backup or a versioned state, or import each object." },
+
+  /* ---- Objective 8: HCP Terraform ---- */
+  { obj: 8, type: "mcq", q: "Which kind of HCP Terraform run shows a plan for a change without applying it?",
+    options: ["Speculative plan", "Destroy run", "Policy check", "Refresh-only apply"], answer: 0,
+    explain: "Speculative plans are used for pull requests so reviewers can see the changes. They cannot be applied." },
+  { obj: 8, type: "tf", q: "Variable sets in HCP Terraform can be shared across several workspaces.", answer: 0,
+    explain: "Variable sets let you define values once and apply them to multiple workspaces." },
+  { obj: 8, type: "mcq", q: "Which workspace setting lets runs apply without a manual confirmation?",
+    options: ["Auto apply", "Auto destroy", "Run triggers", "Drift detection"], answer: 0,
+    explain: "With auto apply on, a successful plan is applied straight away. Otherwise a person confirms it." },
+  { obj: 8, type: "multi", q: "Which are HCP Terraform features? Pick the 2 correct responses below.",
+    options: ["A private module registry", "Run tasks that call external checks during a run", "Local state files kept only on the user's laptop", "Provider binaries stored inside the state file"], answers: [0, 1],
+    explain: "The private registry and run tasks are HCP Terraform features. State is stored remotely, and provider binaries are not kept in state." },
+  { obj: 8, type: "mcq", q: "What is a run trigger in HCP Terraform?",
+    options: ["A link that starts a run in one workspace when a run in another workspace is applied successfully", "A webhook that deletes workspaces", "A variable that turns off locking", "A policy that blocks applies at weekends"], answer: 0,
+    explain: "Run triggers chain workspaces so that a change in one can start the next." },
+  { obj: 8, type: "tf", q: "HCP Terraform agents let runs execute inside a private network that the service cannot reach directly.", answer: 0,
+    explain: "Agents run in your environment and pick up work from an agent pool, which reaches private resources." },
+  { obj: 8, type: "mcq", q: "Which workspace setting uses a Git repository to start runs when code changes?",
+    options: ["VCS connection", "Remote state link", "Provider mirror", "Terraform Enterprise license"], answer: 0,
+    explain: "A version control connection triggers runs from commits or merged pull requests on the connected branch." },
+  { obj: 8, type: "mcq", q: "What happens when a Sentinel or OPA policy check fails in a run?",
+    options: ["The run stops, and apply is blocked unless the policy allows an override", "The state file is deleted", "The provider is downgraded", "The run moves to the next workspace"], answer: 0,
+    explain: "Failed policy checks block the apply. Soft-mandated policies can be overridden by an approved user." },
+  { obj: 8, type: "multi", q: "Which statements about workspace variables are correct? Pick the 2 correct responses below.",
+    options: ["Sensitive variables cannot be read back in the UI after they are saved", "Terraform variables and environment variables are set separately", "Variable values are always stored in the state file", "Variables must be declared in the .tf code"], answers: [0, 1],
+    explain: "Sensitive variables are write-only in the UI. Workspace variables are set as Terraform or environment variables, and they do not need to be declared in code." },
+];
+
+/* ============================================================
+   Runtime state
+   ============================================================ */
+let answers = [];
+let timedEnd = null;
+let timerHandle = null;
+let submitted = null;   // attempt object once the current attempt has been submitted
+
+/* ============================================================
+   Rendering
+   ============================================================ */
+function renderQuestions() {
+  const parts = QUESTIONS.map((q, i) => {
+    const n = i + 1;
+    const opts = optionsOf(q);
+    const inputs = opts.map((o, j) => {
+      const letter = String.fromCharCode(65 + j) + ".";
+      if (q.type === "multi") {
+        const checked = Array.isArray(answers[i]) && answers[i].includes(j) ? " checked" : "";
+        return `<label class="opt"><input type="checkbox" name="q${n}" value="${j}"${checked}> <span class="letter">${letter}</span> ${escapeHtml(o)}</label>`;
+      }
+      const checked = answers[i] === j ? " checked" : "";
+      return `<label class="opt"><input type="radio" name="q${n}" value="${j}"${checked}> <span class="letter">${letter}</span> ${escapeHtml(o)}</label>`;
+    }).join("");
+    return `<article class="q" data-idx="${i}" id="q${n}">
+  <div class="qhead"><span class="qnum">Question ${n} of ${QUESTIONS.length}</span><span class="obj">Objective ${q.obj}: ${escapeHtml(OBJECTIVES[q.obj])}</span></div>
+  <div class="qtype">${escapeHtml(typeLabel(q))}</div>
+  <p class="qtext">${escapeHtml(q.q)}</p>
+  <div class="opts">${inputs}</div>
+  <div class="feedback hidden"></div>
+</article>`;
+  });
+  $("questions").innerHTML = parts.join("");
+  updateProgress();
+  if (submitted) showAnswers(submitted);
+}
+
+function updateProgress() {
+  const done = answers.filter(isAnswered).length;
+  if (!submitted) $("draft-status").textContent = "Answered " + done + " of " + QUESTIONS.length + ".";
+}
+
+function setStatus(msg) {
+  $("topbar-status").textContent = msg;
+  $("draft-status").textContent = msg;
+}
+
+function setLocked(on) {
+  document.querySelectorAll("#questions input").forEach(el => { el.disabled = on; });
+  $("submit").disabled = on;
+  $("clear").textContent = on ? "Start new attempt" : "Clear answers";
+  $("exam-when").disabled = on;
+  $("timed").disabled = on;
+}
+
+/* After submit: show correct answers, explanations and marks on each question */
+function showAnswers(attempt) {
+  attempt.items.forEach(item => {
+    const card = $("q" + item.no);
+    if (!card) return;
+    const fb = card.querySelector(".feedback");
+    card.classList.toggle("ok", item.correct);
+    card.classList.toggle("bad", !item.correct);
+    fb.className = "feedback " + (item.correct ? "ok" : "bad");
+    fb.innerHTML =
+      `<p><b>${item.correct ? "✔ Correct" : "✘ Incorrect"}</b></p>` +
+      `<p>Your answer: ${escapeHtml(item.given)}</p>` +
+      (item.correct ? "" : `<p>Correct answer: ${escapeHtml(item.correctAnswer)}</p>`) +
+      `<p>${escapeHtml(item.explain)}</p>`;
+    fb.classList.remove("hidden");
+  });
+}
+
+function renderResultPanel(attempt) {
+  const byObj = {};
+  attempt.items.forEach(it => {
+    byObj[it.objective] = byObj[it.objective] || { c: 0, t: 0 };
+    byObj[it.objective].t++;
+    if (it.correct) byObj[it.objective].c++;
+  });
+  const rows = Object.keys(byObj).sort().map(k =>
+    `<tr><td>${k}. ${escapeHtml(OBJECTIVES[k])}</td><td>${byObj[k].c} / ${byObj[k].t}</td></tr>`).join("");
+  const passed = attempt.pct >= PASS_PCT;
+  $("result").innerHTML = `
+<div class="card">
+  <h2 style="margin-top:0">Your result</h2>
+  <p><b>${attempt.score} of ${attempt.total} correct (${attempt.pct}%)</b>
+  <span class="pill ${passed ? "ok" : "bad"}">${passed ? "At or above the 70% practice threshold" : "Below the 70% practice threshold"}</span></p>
+  ${attempt.autoSubmitted ? '<p class="note">Submitted automatically when the 60-minute timer ran out.</p>' : ""}
+  <div class="wrap"><table><thead><tr><th>Objective</th><th>Correct</th></tr></thead><tbody>${rows}</tbody></table></div>
+  <p class="note">Each question above now shows your answer, the correct answer and an explanation. The 70% threshold is a practice target, not an official score.</p>
+</div>`;
+}
+
+/* ============================================================
+   Drafts (save progress, auto-save, restore)
+   ============================================================ */
+function draftPayload() {
+  return {
+    savedAt: new Date().toISOString(),
+    student: studentName(),
+    timed: $("timed").checked,
+    timerEnd: timedEnd,
+    answers: answers
+  };
+}
+
+function saveDraft(silent) {
+  if (submitted) return false;
+  const ok = safeSet(DRAFT_KEY, draftPayload());
+  if (!ok) { setStatus("Could not save progress in this browser."); return false; }
+  if (!silent) setStatus("Auto-saved at " + hhmmNow());
+  return true;
+}
+
+function saveAllProgress() {
+  if (submitted) { setStatus("This attempt is already submitted."); return; }
+  if (saveDraft(true)) setStatus("All progress saved at " + hhmmNow() + ". You can leave and come back later.");
+}
+
+/* ============================================================
+   Timer (timed mode: lock and auto-submit at 00:00)
+   ============================================================ */
+function runClock() {
+  clearInterval(timerHandle);
+  $("timer").classList.remove("hidden");
+  timerHandle = setInterval(tick, 1000);
+  tick();
+}
+
+function tick() {
+  if (!timedEnd) return;
+  const left = timedEnd - Date.now();
+  if (left <= 0) {
+    clearInterval(timerHandle);
+    timerHandle = null;
+    $("timer").textContent = "00:00";
+    timeUp();
+    return;
+  }
+  $("timer").textContent = "Time left " + fmtClock(left);
+  $("timer").classList.toggle("urgent", left <= 5 * 60 * 1000);
+}
+
+function startTimer() {
+  timedEnd = Date.now() + TIME_LIMIT_MIN * 60 * 1000;
+  saveDraft(true);
+  runClock();
+}
+
+function stopTimer() {
+  timedEnd = null;
+  clearInterval(timerHandle);
+  timerHandle = null;
+  $("timer").classList.add("hidden");
+  $("timer").classList.remove("urgent");
+}
+
+function timeUp() {
+  if (submitted) return;
+  $("lock").classList.remove("hidden");
+  $("lock-note").textContent = "Saved at " + hhmmNow() + " with " + answers.filter(isAnswered).length + " of " + QUESTIONS.length + " questions answered.";
+  doSubmit(true);
+}
+
+$("lock-close").addEventListener("click", () => {
+  $("lock").classList.add("hidden");
+  showTab("history");
+});
+
+/* ============================================================
+   Submit and results
+   ============================================================ */
+function downloadAttemptFile(attempt) {
+  const stamp = attempt.enteredAt.replace(/[:T]/g, "-");
+  const who = attempt.student.replace(/[^A-Za-z0-9_-]+/g, "-");
+  const name = ASSESSMENT_ID + "--" + who + "--" + stamp + ".json";
+  downloadJson(name, {
+    format: "assessment-result",
+    version: 1,
+    assessmentId: ASSESSMENT_ID,
+    attempts: [attempt]
+  });
+}
+
+function doSubmit(auto) {
+  if (submitted) return;
+  let when = $("exam-when").value;
+  if (!when) {
+    if (!auto) {
+      alert("Please enter the date and time before submitting.");
+      $("exam-when").focus();
+      return;
+    }
+    when = localNowValue();
+  }
+  const unanswered = answers.filter(a => !isAnswered(a)).length;
+  if (!auto && unanswered > 0 && !confirm(unanswered + " question(s) are unanswered. Submit anyway?")) return;
+
+  let score = 0;
+  const items = QUESTIONS.map((q, i) => {
+    const given = answers[i];
+    const ok = isCorrect(q, given);
+    if (ok) score++;
+    return {
+      no: i + 1,
+      objective: q.obj,
+      question: q.q,
+      given: formatGiven(q, given),
+      correct: ok,
+      ungraded: false,
+      correctAnswer: formatCorrect(q),
+      explain: q.explain
+    };
+  });
+  const total = QUESTIONS.length;
+  const attempt = {
+    id: Date.now(),
+    assessmentId: ASSESSMENT_ID,
+    student: studentName(),
+    chapter: "exam",
+    chapterTitle: "Terraform Associate practice exam",
+    enteredAt: when,
+    submittedAt: new Date().toISOString(),
+    timed: $("timed").checked,
+    autoSubmitted: auto,
+    score: score,
+    total: total,
+    pct: Math.round(score / total * 100),
+    items: items
+  };
+
+  stopTimer();
+  const list = safeGet(STORE_KEY) || [];
+  list.push(attempt);
+  if (!safeSet(STORE_KEY, list)) {
+    alert("Could not save this result in the browser. Use 'Download results' before closing.");
+  }
+  safeRemove(DRAFT_KEY);
+  submitted = attempt;
+  setLocked(true);
+  renderResultPanel(attempt);
+  showAnswers(attempt);
+  $("draft-status").textContent = "Submitted at " + hhmmNow() + (auto ? " (automatically)" : "") + ".";
+  $("topbar-status").textContent = "Exam submitted. Result file downloaded.";
+  downloadAttemptFile(attempt);
+  $("result").scrollIntoView && $("result").scrollIntoView({ behavior: "smooth" });
+}
+
+$("submit").addEventListener("click", () => doSubmit(false));
+
+$("clear").addEventListener("click", () => {
+  if (submitted) {
+    // Start a new attempt: results already saved stay in My Results
+    submitted = null;
+    answers = QUESTIONS.map(() => null);
+    stopTimer();
+    safeRemove(DRAFT_KEY);
+    $("result").innerHTML = "";
+    $("exam-when").value = localNowValue();
+    $("timed").checked = false;
+    setLocked(false);
+    renderQuestions();
+    setStatus("New attempt started. Your earlier results are in My Results.");
+    return;
+  }
+  if (!confirm("Clear all answers for this attempt?")) return;
+  answers = QUESTIONS.map(() => null);
+  safeRemove(DRAFT_KEY);
+  renderQuestions();
+  setStatus("Answers cleared.");
+});
+
+/* ============================================================
+   Answer capture (delegated) and auto-save
+   ============================================================ */
+$("questions").addEventListener("change", e => {
+  const card = e.target.closest(".q");
+  if (!card || submitted) return;
+  const i = Number(card.dataset.idx);
+  const q = QUESTIONS[i];
+  if (q.type === "multi") {
+    const picked = [...card.querySelectorAll("input:checked")].map(x => Number(x.value));
+    answers[i] = picked.length ? picked.sort((a, b) => a - b) : null;
+  } else {
+    answers[i] = Number(e.target.value);
+  }
+  saveDraft(false);
+  updateProgress();
+});
+
+$("save-all").addEventListener("click", saveAllProgress);
+
+$("timed").addEventListener("change", () => {
+  if (submitted) { $("timed").checked = submitted.timed; return; }
+  if ($("timed").checked) {
+    startTimer();
+    setStatus("Timed exam on: 60 minutes. The session locks and submits automatically at 00:00.");
+  } else {
+    stopTimer();
+    saveDraft(true);
+    setStatus("Timed exam off.");
+  }
+});
+
+/* ============================================================
+   Tabs
+   ============================================================ */
+function showTab(name) {
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("hidden", v.id !== "view-" + name));
+  document.querySelectorAll(".topbar .tab").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+  if (name === "history") renderHistory();
+}
+document.querySelectorAll(".topbar .tab").forEach(b => b.addEventListener("click", () => showTab(b.dataset.view)));
+
+/* ============================================================
+   My Results: summary, list, detail, download, clear, import
+   ============================================================ */
+function loadAttempts() {
+  const list = safeGet(STORE_KEY);
+  return Array.isArray(list) ? list.filter(a => a && a.assessmentId === ASSESSMENT_ID) : [];
+}
+
+function renderHistory() {
+  const all = loadAttempts().slice().sort((a, b) => String(b.enteredAt || b.submittedAt).localeCompare(String(a.enteredAt || a.submittedAt)));
+  if (all.length) {
+    const best = Math.max(...all.map(a => a.pct));
+    const latest = all[0];
+    $("summary-body").innerHTML = `<tr><td>${all.length}</td><td>${best}%</td><td>${latest.score} / ${latest.total}</td></tr>`;
+  } else {
+    $("summary-body").innerHTML = `<tr><td colspan="3">No attempts yet.</td></tr>`;
+  }
+  $("attempts-body").innerHTML = all.map(a => {
+    const when = (a.enteredAt || a.submittedAt || a.date || "").replace("T", " ").slice(0, 16);
+    return `<tr>
+      <td>${escapeHtml(when)}</td>
+      <td>${escapeHtml(a.student)}</td>
+      <td>${a.autoSubmitted ? "Auto-submitted" : "Submitted"}</td>
+      <td>${a.score} / ${a.total} (${a.pct}%)</td>
+      <td><button class="secondary" data-view-attempt="${a.id}">View</button></td>
+    </tr>`;
+  }).join("");
+  $("empty-note").textContent = all.length ? "" : "Submit an exam, or import a result file from another computer.";
+}
+
+function showAttempt(id) {
+  const a = loadAttempts().find(x => String(x.id) === String(id));
+  if (!a) return;
+  const rows = a.items.map(it => `
+    <tr><td>${it.no}</td><td>${it.objective}</td><td>${it.correct ? '<span class="pill ok">✔</span>' : '<span class="pill bad">✘</span>'}</td>
+    <td>${escapeHtml(it.question)}</td><td>${escapeHtml(it.given)}</td>
+    <td>${it.correct ? "" : escapeHtml(it.correctAnswer)}</td></tr>`).join("");
+  const card = $("detail-card");
+  card.innerHTML = `
+    <h2 style="margin-top:0">${escapeHtml(a.student)} – ${a.score} / ${a.total} (${a.pct}%)</h2>
+    <p class="note">Entered ${escapeHtml((a.enteredAt || "").replace("T", " "))} • Submitted ${escapeHtml(new Date(a.submittedAt).toLocaleString())}${a.autoSubmitted ? " • Auto-submitted at time-out" : ""}</p>
+    <div class="wrap"><table>
+      <thead><tr><th>No.</th><th>Obj.</th><th></th><th>Question</th><th>Your answer</th><th>Correct answer</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+  card.classList.remove("hidden");
+  card.scrollIntoView && card.scrollIntoView({ behavior: "smooth" });
+}
+
+document.addEventListener("click", e => {
+  const btn = e.target.closest("[data-view-attempt]");
+  if (btn) showAttempt(btn.dataset.viewAttempt);
+});
+
+$("download").addEventListener("click", () => {
+  downloadJson("saanvi-terraform-associate-results-" + localNowValue().slice(0, 10) + ".json", {
+    format: "assessment-result", version: 1, assessmentId: ASSESSMENT_ID, attempts: loadAttempts()
+  });
+});
+
+$("clear-results").addEventListener("click", () => {
+  if (!confirm("Remove all saved results from this browser? Download them first if you need them.")) return;
+  safeRemove(STORE_KEY);
+  $("detail-card").classList.add("hidden");
+  renderHistory();
+});
+
+function importResultsText(text) {
+  let data;
+  try { data = JSON.parse(text); } catch (e) { return "That file is not valid JSON. Nothing was imported."; }
+  let incoming = Array.isArray(data) ? data : (data && Array.isArray(data.attempts) ? data.attempts : null);
+  if (!incoming) return "That file has no results in it. Nothing was imported.";
+  const forThisExam = incoming.filter(a => a && a.assessmentId === ASSESSMENT_ID);
+  const otherCount = incoming.length - forThisExam.length;
+  const stored = safeGet(STORE_KEY) || [];
+  const have = new Set(stored.map(a => String(a.id)));
+  let added = 0, dupes = 0;
+  forThisExam.forEach(a => {
+    if (have.has(String(a.id))) { dupes++; return; }
+    have.add(String(a.id));
+    stored.push(a);
+    added++;
+  });
+  if (added && !safeSet(STORE_KEY, stored)) return "Could not save the imported results in this browser.";
+  renderHistory();
+  let msg = "Imported " + added + " attempt(s).";
+  if (dupes) msg += " " + dupes + " already stored, skipped.";
+  if (otherCount) msg += " " + otherCount + " attempt(s) belong to another assessment and were rejected.";
+  return msg;
+}
+
+$("import-file").addEventListener("change", e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => { $("import-status").textContent = importResultsText(String(reader.result)); };
+  reader.onerror = () => { $("import-status").textContent = "Could not read that file."; };
+  reader.readAsText(file);
+  e.target.value = "";
+});
+
+/* ============================================================
+   Name sync (spec 3.3)
+   ============================================================ */
+function updateNameDisplay() {
+  const name = studentName();
+  $("header-name").textContent = name;
+  document.title = name + " – Terraform Associate Practice Exam";
+}
+$("name").addEventListener("input", updateNameDisplay);
+
+/* ============================================================
+   Start-up: restore draft, resume timer, enforce lock if time passed
+   ============================================================ */
+function init() {
+  answers = QUESTIONS.map(() => null);
+  $("exam-when").value = localNowValue();
+  const d = safeGet(DRAFT_KEY);
+  if (d && Array.isArray(d.answers)) {
+    answers = QUESTIONS.map((q, i) => normaliseAnswer(q, d.answers[i]));
+    if (d.student) $("name").value = d.student;
+  }
+  updateNameDisplay();
+  renderQuestions();
+  if (d && d.timed && d.timerEnd) {
+    timedEnd = Number(d.timerEnd);
+    $("timed").checked = true;
+    if (Date.now() >= timedEnd) {
+      $("timer").textContent = "00:00";
+      $("timer").classList.remove("hidden");
+      timeUp();
+    } else {
+      runClock();
+    }
+  }
+  if (d && !submitted) {
+    setStatus("Your saved progress from " + new Date(d.savedAt).toLocaleString() + " has been restored.");
+  }
+}
+init();
+</script>
+</body>
+</html>

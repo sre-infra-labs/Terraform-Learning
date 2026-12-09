@@ -1,0 +1,593 @@
+{
+  "format": "assessment-result",
+  "version": 1,
+  "assessmentId": "terraform-associate--2026-12-08--rev1",
+  "attempts": [
+    {
+      "id": 1796780252847,
+      "assessmentId": "terraform-associate--2026-12-08--rev1",
+      "student": "Ajay",
+      "chapter": "exam",
+      "chapterTitle": "Terraform Associate practice exam",
+      "enteredAt": "2026-12-08T19:33",
+      "submittedAt": "2026-12-09T01:37:32.847Z",
+      "timed": false,
+      "autoSubmitted": false,
+      "score": 50,
+      "total": 57,
+      "pct": 88,
+      "items": [
+        {
+          "no": 1,
+          "objective": 1,
+          "question": "Terraform configuration is declarative: you describe the end state you want, and Terraform works out the steps to reach it.",
+          "given": "True",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "True",
+          "explain": "Declarative tools describe the result. Imperative scripts list every step in order."
+        },
+        {
+          "no": 2,
+          "objective": 1,
+          "question": "Which is a primary benefit of writing infrastructure as code?",
+          "given": "Infrastructure definitions can be versioned, reviewed and reused",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "Infrastructure definitions can be versioned, reviewed and reused",
+          "explain": "Code in version control gives history, review and repeatable deployments."
+        },
+        {
+          "no": 3,
+          "objective": 1,
+          "question": "What does idempotent mean for a Terraform configuration?",
+          "given": "Applying the same configuration again makes no further changes once real infrastructure matches it",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "Applying the same configuration again makes no further changes once real infrastructure matches it",
+          "explain": "Re-running an unchanged configuration produces no changes, so the result is the same each time."
+        },
+        {
+          "no": 4,
+          "objective": 1,
+          "question": "Terraform always destroys and recreates a resource when any argument changes.",
+          "given": "True",
+          "correct": false,
+          "ungraded": false,
+          "correctAnswer": "False",
+          "explain": "Terraform updates in place when the provider allows it. Only arguments that force replacement cause a destroy and create."
+        },
+        {
+          "no": 5,
+          "objective": 1,
+          "question": "Which of these is an example of a declarative IaC definition?",
+          "given": "A Terraform resource block that states the desired bucket settings",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "A Terraform resource block that states the desired bucket settings",
+          "explain": "The resource block states what should exist. The other options list steps to run."
+        },
+        {
+          "no": 6,
+          "objective": 2,
+          "question": "How does Terraform support many cloud platforms with one core?",
+          "given": "Providers are plugins that translate resource blocks into API calls",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "Providers are plugins that translate resource blocks into API calls",
+          "explain": "Providers are plugins. Terraform Core stays the same for every platform."
+        },
+        {
+          "no": 7,
+          "objective": 2,
+          "question": "Terraform Core talks to providers as separate plugin processes over RPC.",
+          "given": "False",
+          "correct": false,
+          "ungraded": false,
+          "correctAnswer": "True",
+          "explain": "Core starts each provider plugin and communicates with it over RPC."
+        },
+        {
+          "no": 8,
+          "objective": 2,
+          "question": "Where do you declare the provider version constraints a configuration requires?",
+          "given": "Inside a required_providers block within the terraform block",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "Inside a required_providers block within the terraform block",
+          "explain": "terraform { required_providers { ... } } declares the source and version of each provider."
+        },
+        {
+          "no": 9,
+          "objective": 2,
+          "question": "Which tasks are the responsibility of a provider? Pick the 2 correct responses below.",
+          "given": "Translating resource and data blocks into calls to the platform API; Reading existing objects through data sources",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "Translating resource and data blocks into calls to the platform API; Reading existing objects through data sources",
+          "explain": "Providers create, read, update and delete resources, and read data sources. Core stores state and formats code."
+        },
+        {
+          "no": 10,
+          "objective": 2,
+          "question": "The Terraform Registry hosts both providers and modules.",
+          "given": "True",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "True",
+          "explain": "The public registry lists providers and modules."
+        },
+        {
+          "no": 11,
+          "objective": 2,
+          "question": "Which command lists the providers a configuration requires?",
+          "given": "terraform providers",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "terraform providers",
+          "explain": "terraform providers shows the provider requirements of the configuration and its modules."
+        },
+        {
+          "no": 12,
+          "objective": 3,
+          "question": "What is the core Terraform workflow, in order?",
+          "given": "Write, Init, Plan, Apply",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "Write, Init, Plan, Apply",
+          "explain": "Write the configuration, initialise, plan the changes, then apply them."
+        },
+        {
+          "no": 13,
+          "objective": 3,
+          "question": "Which command downloads providers and modules and prepares the backend?",
+          "given": "terraform init",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "terraform init",
+          "explain": "terraform init installs providers and modules and configures the backend."
+        },
+        {
+          "no": 14,
+          "objective": 3,
+          "question": "terraform validate checks configuration syntax and internal consistency, and does not change real infrastructure.",
+          "given": "True",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "True",
+          "explain": "Validate checks the configuration only. It does not create, change or delete resources."
+        },
+        {
+          "no": 15,
+          "objective": 3,
+          "question": "Which commands can change real infrastructure? Pick the 2 correct responses below.",
+          "given": "terraform apply; terraform destroy",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "terraform apply; terraform destroy",
+          "explain": "Apply and destroy change real infrastructure. Plan only proposes changes."
+        },
+        {
+          "no": 16,
+          "objective": 3,
+          "question": "What does terraform plan -out=tfplan do?",
+          "given": "Saves the plan so that terraform apply tfplan applies exactly those changes",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "Saves the plan so that terraform apply tfplan applies exactly those changes",
+          "explain": "A saved plan file guarantees that the apply makes the reviewed changes."
+        },
+        {
+          "no": 17,
+          "objective": 3,
+          "question": "Which flag makes terraform apply run without the interactive approval prompt?",
+          "given": "-auto-approve",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "-auto-approve",
+          "explain": "-auto-approve skips the yes/no confirmation."
+        },
+        {
+          "no": 18,
+          "objective": 3,
+          "question": "terraform fmt rewrites configuration files into the canonical style.",
+          "given": "True",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "True",
+          "explain": "fmt changes only formatting, such as indentation and spacing."
+        },
+        {
+          "no": 19,
+          "objective": 4,
+          "question": "Which block declares an input value that a configuration accepts?",
+          "given": "variable",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "variable",
+          "explain": "Variable blocks define inputs. Outputs expose values and locals are internal expressions."
+        },
+        {
+          "no": 20,
+          "objective": 4,
+          "question": "Which argument hides a variable's value in plan and apply output?",
+          "given": "sensitive = true",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "sensitive = true",
+          "explain": "sensitive = true redacts the value in CLI output. The value can still be stored in state."
+        },
+        {
+          "no": 21,
+          "objective": 4,
+          "question": "A variable declared without a default value must be supplied before a plan or apply can run, or Terraform asks for it.",
+          "given": "True",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "True",
+          "explain": "Without a default, Terraform needs a value from a -var flag, a variable file, an environment variable, or an interactive prompt."
+        },
+        {
+          "no": 22,
+          "objective": 4,
+          "question": "Which meta-argument creates instances keyed by the members of a map or a set of strings?",
+          "given": "for_each",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "for_each",
+          "explain": "for_each creates one instance per map key or set member, addressed by that key."
+        },
+        {
+          "no": 23,
+          "objective": 4,
+          "question": "Which statement about count is correct?",
+          "given": "Instances are addressed by a number, for example aws_instance.web[0]",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "Instances are addressed by a number, for example aws_instance.web[0]",
+          "explain": "count gives numeric indexes. Combining count and for_each in one block is not allowed."
+        },
+        {
+          "no": 24,
+          "objective": 4,
+          "question": "Which are valid ways to set an input variable's value? Pick the 3 correct responses below.",
+          "given": "The -var command-line flag; A TF_VAR_<name> environment variable; A terraform.tfvars file",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "The -var command-line flag; A TF_VAR_<name> environment variable; A terraform.tfvars file",
+          "explain": "-var, TF_VAR_ environment variables and .tfvars files all set input variables. Outputs and data blocks do not."
+        },
+        {
+          "no": 25,
+          "objective": 4,
+          "question": "A local value can be overridden with the -var command-line flag.",
+          "given": "True",
+          "correct": false,
+          "ungraded": false,
+          "correctAnswer": "False",
+          "explain": "Locals are computed inside the configuration. Only input variables accept -var."
+        },
+        {
+          "no": 26,
+          "objective": 4,
+          "question": "Which block reads information about existing infrastructure that this configuration does not manage?",
+          "given": "data",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "data",
+          "explain": "A data block reads existing objects. A resource block creates and manages them."
+        },
+        {
+          "no": 27,
+          "objective": 4,
+          "question": "Which meta-argument declares a dependency that Terraform cannot detect from references?",
+          "given": "depends_on",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "depends_on",
+          "explain": "depends_on adds an explicit ordering between resources or modules."
+        },
+        {
+          "no": 28,
+          "objective": 4,
+          "question": "lifecycle { create_before_destroy = true } makes Terraform create the replacement before it destroys the old object.",
+          "given": "True",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "True",
+          "explain": "This avoids downtime when a replacement is needed."
+        },
+        {
+          "no": 29,
+          "objective": 4,
+          "question": "Which block inside a variable enforces a rule on the value it accepts?",
+          "given": "validation",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "validation",
+          "explain": "A validation block with a condition and error_message rejects invalid input values."
+        },
+        {
+          "no": 30,
+          "objective": 4,
+          "question": "Which statements about write-only arguments are true? Pick the 2 correct responses below.",
+          "given": "Their values are not stored in the state or the plan file; They can accept ephemeral values",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "Their values are not stored in the state or the plan file; They can accept ephemeral values",
+          "explain": "Write-only arguments are never persisted to state or plan. They can take ephemeral values. They are optional per resource."
+        },
+        {
+          "no": 31,
+          "objective": 5,
+          "question": "Which block calls a module?",
+          "given": "module",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "module",
+          "explain": "A module block names the module source and passes it inputs."
+        },
+        {
+          "no": 32,
+          "objective": 5,
+          "question": "The root module is the directory where you run Terraform commands.",
+          "given": "True",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "True",
+          "explain": "The working directory's configuration is the root module. It can call child modules."
+        },
+        {
+          "no": 33,
+          "objective": 5,
+          "question": "Which module source is a local path?",
+          "given": "./modules/network",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "./modules/network",
+          "explain": "Local sources start with ./ or ../."
+        },
+        {
+          "no": 34,
+          "objective": 5,
+          "question": "Which command downloads the module sources a configuration uses?",
+          "given": "terraform init",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "terraform init",
+          "explain": "terraform init (or init -upgrade) fetches module sources into .terraform."
+        },
+        {
+          "no": 35,
+          "objective": 5,
+          "question": "Which are good practices for modules? Pick the 2 correct responses below.",
+          "given": "Pin registry modules to a version constraint; Expose inputs as variables and results as outputs",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "Pin registry modules to a version constraint; Expose inputs as variables and results as outputs",
+          "explain": "Version pins keep upgrades deliberate. Variables and outputs make a module reusable."
+        },
+        {
+          "no": 36,
+          "objective": 5,
+          "question": "A module output is read from the calling configuration as module.<module_name>.<output_name>.",
+          "given": "True",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "True",
+          "explain": "Module outputs are referenced with the module.<name>.<output> syntax."
+        },
+        {
+          "no": 37,
+          "objective": 6,
+          "question": "What is the default name of the local state file?",
+          "given": "terraform.tfstate",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "terraform.tfstate",
+          "explain": "Local state is stored in terraform.tfstate by default."
+        },
+        {
+          "no": 38,
+          "objective": 6,
+          "question": "Which setting gives state locking with the S3 backend without a DynamoDB table (Terraform 1.10 and later)?",
+          "given": "use_lockfile = true in the s3 backend",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "use_lockfile = true in the s3 backend",
+          "explain": "use_lockfile stores the lock as an S3 object. A DynamoDB table is the older method and still works."
+        },
+        {
+          "no": 39,
+          "objective": 6,
+          "question": "State files can contain sensitive values in plain text.",
+          "given": "True",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "True",
+          "explain": "Secrets used in resource arguments can end up in state, so protect the state store."
+        },
+        {
+          "no": 40,
+          "objective": 6,
+          "question": "Which command removes a resource from state without destroying the real object?",
+          "given": "terraform state rm",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "terraform state rm",
+          "explain": "state rm stops Terraform managing the object, and the real object stays in place."
+        },
+        {
+          "no": 41,
+          "objective": 6,
+          "question": "Which command reconciles state with real infrastructure without changing any resources?",
+          "given": "terraform apply -refresh-only",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "terraform apply -refresh-only",
+          "explain": "-refresh-only updates state to match real objects and makes no resource changes."
+        },
+        {
+          "no": 42,
+          "objective": 6,
+          "question": "Which are benefits of remote state? Pick the 2 correct responses below.",
+          "given": "Team members share one state; Some backends support state locking",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "Team members share one state; Some backends support state locking",
+          "explain": "Remote backends share state and some add locking. Encryption depends on the backend, and remote state is optional."
+        },
+        {
+          "no": 43,
+          "objective": 7,
+          "question": "Which command prints the current state or a saved plan in readable form?",
+          "given": "terraform fmt",
+          "correct": false,
+          "ungraded": false,
+          "correctAnswer": "terraform show",
+          "explain": "terraform show displays state or a plan file."
+        },
+        {
+          "no": 44,
+          "objective": 7,
+          "question": "terraform refresh is deprecated in favour of terraform apply -refresh-only.",
+          "given": "True",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "True",
+          "explain": "The standalone refresh command is deprecated. -refresh-only is the replacement."
+        },
+        {
+          "no": 45,
+          "objective": 7,
+          "question": "Which command removes all resources that the configuration manages?",
+          "given": "terraform destroy",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "terraform destroy",
+          "explain": "terraform destroy plans and applies the removal of managed resources."
+        },
+        {
+          "no": 46,
+          "objective": 7,
+          "question": "Which option forces one resource to be replaced on the next apply?",
+          "given": "terraform apply -replace=<address>",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "terraform apply -replace=<address>",
+          "explain": "-replace forces replacement of one resource. It replaces the deprecated terraform taint command."
+        },
+        {
+          "no": 47,
+          "objective": 7,
+          "question": "What is drift?",
+          "given": "Real infrastructure that differs from state because it was changed outside Terraform",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "Real infrastructure that differs from state because it was changed outside Terraform",
+          "explain": "Drift happens when someone changes an object outside Terraform."
+        },
+        {
+          "no": 48,
+          "objective": 7,
+          "question": "Which actions detect drift? Pick the 2 correct responses below.",
+          "given": "terraform apply -refresh-only",
+          "correct": false,
+          "ungraded": false,
+          "correctAnswer": "terraform plan; terraform apply -refresh-only",
+          "explain": "Plan refreshes state and shows drift. -refresh-only updates state to show the drift."
+        },
+        {
+          "no": 49,
+          "objective": 8,
+          "question": "Which HCP Terraform concept groups workspaces and shares access settings across them?",
+          "given": "Module registry",
+          "correct": false,
+          "ungraded": false,
+          "correctAnswer": "Project",
+          "explain": "Projects group workspaces, and teams can be granted access at project level."
+        },
+        {
+          "no": 50,
+          "objective": 8,
+          "question": "What does each HCP Terraform workspace hold?",
+          "given": "Its own state, variables and run history",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "Its own state, variables and run history",
+          "explain": "A workspace is an isolated unit with its own state and variables."
+        },
+        {
+          "no": 51,
+          "objective": 8,
+          "question": "With the remote backend, terraform plan and apply run in HCP Terraform rather than on your machine.",
+          "given": "True",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "True",
+          "explain": "Remote operations run in HCP Terraform. The CLI streams the output back."
+        },
+        {
+          "no": 52,
+          "objective": 8,
+          "question": "What does a policy set enforce in HCP Terraform?",
+          "given": "Policy-as-code checks on runs, for example with Sentinel or OPA",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "Policy-as-code checks on runs, for example with Sentinel or OPA",
+          "explain": "Policy sets apply Sentinel or OPA checks to runs."
+        },
+        {
+          "no": 53,
+          "objective": 8,
+          "question": "Which can be set on an HCP Terraform workspace? Pick the 2 correct responses below.",
+          "given": "Terraform input variables; Environment variables",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "Terraform input variables; Environment variables",
+          "explain": "Workspaces hold Terraform and environment variables. Providers and state are not set as variables."
+        },
+        {
+          "no": 54,
+          "objective": 8,
+          "question": "In a VCS-driven workflow, what usually starts a run?",
+          "given": "A commit or merged pull request on the connected branch",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "A commit or merged pull request on the connected branch",
+          "explain": "Changes pushed to the connected branch trigger runs automatically."
+        },
+        {
+          "no": 55,
+          "objective": 8,
+          "question": "HCP Terraform includes a private module registry for your organization.",
+          "given": "False",
+          "correct": false,
+          "ungraded": false,
+          "correctAnswer": "True",
+          "explain": "Private registries let teams publish and reuse their own modules."
+        },
+        {
+          "no": 56,
+          "objective": 8,
+          "question": "Which lifecycle feature checks a condition on a resource and fails the run if the condition is false?",
+          "given": "precondition or postcondition",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "precondition or postcondition",
+          "explain": "Preconditions and postconditions in a lifecycle block fail the run when a check is false."
+        },
+        {
+          "no": 57,
+          "objective": 8,
+          "question": "You add a backend block to a configuration that has local state. Which command moves the existing state into the new backend?",
+          "given": "terraform init -migrate-state",
+          "correct": true,
+          "ungraded": false,
+          "correctAnswer": "terraform init -migrate-state",
+          "explain": "terraform init -migrate-state copies local state to the new backend after you confirm."
+        }
+      ]
+    }
+  ]
+}
