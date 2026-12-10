@@ -1,0 +1,44 @@
+# STEP 2 - copy to terraform.tfvars and fill in.
+# Passwords are NOT stored here. Export them in your shell instead:
+#   export TF_VAR_db_superuser_password='...'
+#   export TF_VAR_replication_password='...'
+#   export TF_VAR_db_app_password='...'
+
+floci_endpoint     = "http://localhost:4566"
+primary_region     = "ap-south-1"
+dr_region          = "ap-south-2"
+primary_vpc_cidr   = "10.1.0.0/16"
+dr_vpc_cidr        = "10.2.0.0/16"
+primary_azs        = ["ap-south-1a", "ap-south-1b", "ap-south-1c"]
+dr_azs             = ["ap-south-2a", "ap-south-2b", "ap-south-2c"]
+instance_type      = "t3.medium"        # TODO: confirm floci accepts this type
+cluster_name       = "docpg-cls1"       # same name as hosts.yml patroni_cluster_name
+pg_version         = 18
+backup_bucket_name = "CHANGE_ME-pgbackrest"
+
+# Primary cluster - always deployed, private nodes only (hosts.yml primary_cluster)
+primary_nodes = [
+  { name = "pg1", az = "ap-south-1a", nofailover = false, nosync = false },
+  { name = "pg2", az = "ap-south-1b", nofailover = false, nosync = false },
+  { name = "pg3", az = "ap-south-1c", nofailover = true,  nosync = true  },
+]
+
+# DR cluster - OPTIONAL. Keep enable_dr = false for the first deployment (README Step 12).
+enable_dr = false
+
+# Used only when enable_dr = true (hosts.yml standby_cluster).
+dr_nodes = [
+  { name = "pg4", az = "ap-south-2a", nofailover = false, nosync = false },
+  # { name = "pg5", az = "ap-south-2b", nofailover = false, nosync = false },  # optional replica later
+]
+
+# App tier - Node.js nodes behind an ALB, primary region.
+app_nodes = [
+  { name = "app1", az = "ap-south-1a" },
+  { name = "app2", az = "ap-south-1b" },
+]
+app_instance_type = "t3.small"          # TODO: confirm floci accepts this type
+app_port          = 3000
+alb_allowed_cidr  = "CHANGE_ME/32"       # your laptop public IP, or 0.0.0.0/0 for a public demo
+db_name           = "dba"
+db_user           = "dba_rw"
