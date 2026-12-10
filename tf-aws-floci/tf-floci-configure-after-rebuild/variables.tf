@@ -21,3 +21,9 @@ variable "s3_bucket" {
   default = "backups--ajaydwivedi"
 }
 
+variable "ssh_key_name" {
+  description = "s3 ssh key-pair name"
+  type = string
+  default = "ssh-key"
+}
+
