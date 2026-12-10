@@ -5,12 +5,14 @@ locals {
     "pgbackrest/",
     "tf-backups/"
   ]
+
+  prefixes_map = {
+    for idx, prefix in local.prefixes: tostring(idx+1) => prefix
+  }
 }
 
-output "prefixes" {
-  value = [
-    for prefix in local.prefixes: "create prefix ${prefix}.."
-  ]
+output "prefixes_map" {
+  value = local.prefixes_map
 }
 
 # create s3 bucket needed
