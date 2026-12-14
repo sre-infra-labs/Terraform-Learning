@@ -93,3 +93,4 @@ provider "aws" {
     opensearch       = var.endpoint
   }
 }
+
