@@ -3,8 +3,18 @@ variable "group" {
   type = string
 
   validation {
-    condition     = length(var.group) > 5
+    condition     = length(var.group) >= 3
     error_message = "Group name should be mor than 5 characters long."
+  }
+}
+
+variable "group_owner_email" {
+  description = "Email of team that owns the group"
+  type = string
+
+  validation {
+    condition = can(regex("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$", var.group_owner_email))
+    error_message = "Group owner_email must have a valid email address."
   }
 }
 
@@ -54,6 +64,4 @@ variable "group_bucket_prefix" {
     error_message = "Must be null, a valid S3 bucket name ('my-bucket'), or '<bucket-name>/<prefix>' ('my-bucket/team-a/')."
   }
 }
-
-
 
