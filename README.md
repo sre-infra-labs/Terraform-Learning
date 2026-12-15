@@ -148,6 +148,37 @@ terraform plan -var='root_volume_config={v_size=15, v_type="gp2"}'  # 4. CLI
 aws sso login
 ```
 
+# Generic Helping Commands
 
+#### Find files with specifc keyword
 
+```bash
+# Find files with specifc keyword
+grep -A 5 -ir 'resource "aws_s3_bucket" ' ../../
+```
+
+#### Replace a keyword in all files
+
+```bash
+OLD_TEXT='iam-group-users'
+NEW_TEXT='standalone-pg-on-ec2'
+
+grep -rn --exclude-dir={.git,.terraform} "$OLD_TEXT" .
+find . -type f -not -path '*/.git/*' -exec sed -i "s/$OLD_TEXT$/$NEW_TEXT/g" {} +
+```
+
+#### Rename matching files and folders (Works on Linux & macOS)
+
+```bash
+OLD_TEXT='iam-group-users'
+NEW_TEXT='standalone-pg-on-ec2'
+
+find . -depth -not -path '*/.git/*' -not -path '*/.terraform/*' -name "*$OLD_TEXT*" -exec bash -c '
+  for path; do
+    dir=$(dirname "$path")
+    base=$(basename "$path")
+    mv -v "$path" "$dir/${base//$1/$2}"
+  done
+' _ "$OLD_TEXT" "$NEW_TEXT" {} +
+```
 
