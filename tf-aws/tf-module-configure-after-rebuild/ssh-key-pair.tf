@@ -1,8 +1,8 @@
-resource "terraform_data" "floci_key_pair" {
+resource "terraform_data" "ssh_key_pair" {
   # Store all values needed at destroy-time inside 'input'
   input = {
     key_name     = var.ssh_key_name
-    key_filename = "floci-${var.ssh_key_name}.pem"
+    key_filename = "${local.is_emulator_active ? "floci" : "aws"}-${var.ssh_key_name}.pem"
   }
 
   provisioner "local-exec" {
@@ -10,7 +10,7 @@ resource "terraform_data" "floci_key_pair" {
       aws ec2 create-key-pair \
         --key-name ${self.input.key_name} \
         --query 'KeyMaterial' \
-        --output text > ~/.ssh/${self.input.key_filename} && chmod 400 ~/.ssh/${self.input.key_filename}
+        --output text > ~/.ssh/${self.input.key_filename} && chmod 600 ~/.ssh/${self.input.key_filename}
     EOT
   }
 

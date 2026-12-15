@@ -1,67 +1,94 @@
-variable "group" {
-  description = "User group to be created"
+variable "instance_name" {
+  description = "ec2 instance name"
   type = string
 
   validation {
-    condition     = length(var.group) >= 3
-    error_message = "Group name should be mor than 5 characters long."
+    condition     = length(var.instance_name) >= 5
+    error_message = "ec2 instance name should be more than 5 characters long."
   }
 }
 
-variable "group_owner_email" {
-  description = "Email of team that owns the group"
+variable "ami" {
+  description = "ec2 instance ami to be used"
+  type = string
+  default = "ami-0593d733c2fc5bd2e" # Amazon Linux 2 AMI
+
+  validation {
+    condition     = length(var.ami) >= 5
+    error_message = "ec2 instance ami should be more than 5 characters long."
+  }
+}
+
+variable "owner" {
+  description = "instance owner email id"
   type = string
 
   validation {
-    condition = can(regex("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$", var.group_owner_email))
-    error_message = "Group owner_email must have a valid email address."
+    condition = can(regex("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$", var.owner))
+    error_message = "owner must have a valid email address."
   }
 }
 
-variable "users" {
-  description = "Users to add to the group"
-  type = map(object({
-    full_name = string
-    owner_email = string
-  }))
+variable "instance_type" {
+  description = "ec2 instance type"
+  type = string
+  default = "t2.micro"
 
   validation {
-    condition = length(var.users) > 0
-    error_message = "The group_users list must contain at least one user."
-  }
-
-  validation {
-    condition     = alltrue([for username, user_details in var.users : can(regex("^[a-z0-9]+$", username))])
-    error_message = "Every username key in var.users must contain only lowercase letters and numbers."
-  }
-
-  validation {
-    condition = alltrue([for username, user_details in var.users: can(regex("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$", user_details.owner_email))])
-    error_message = "Every user in var.users must have a valid owner_email address."
+    condition = length(var.instance_type) > 5
+    error_message = "instance_type should be more than 5 characters"
   }
 }
 
-variable "group_permissions" {
-  description = "Permissions for the group"
+variable "ssh_key_name" {
+  description = "ssh key name"
+  type = string
+  default = "ssh-key"
+}
+
+variable "vpc" {
+  description = "vpc name"
+  type = string
+  default = "my-vpc"
+}
+
+variable "vpc_subnets" {
+  description = "list of existing subnet names for ec2 instance"
   type = list(string)
+  default = ["private-subnet-az1","public-subnet-az2"]
 
   validation {
-    condition = length(var.group_permissions) > 0
-    error_message = "The group_permissions list must contain at least one permission."
+    condition = length(var.vpc_subnets) > 0
+    error_message = "The vpc_subnets list must contain at least one item."
   }
 }
 
-variable "group_bucket_prefix" {
-  description = "s3 bucket + prefix assigned for the group"
+variable "user_data" {
+  description = "user data code block to execute on ec2 instance"
   type = string
   default = null
+}
 
-  validation {
-    condition = var.group_bucket_prefix == null ? true : can(regex(
-      "^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9](?:/[a-zA-Z0-9!_.*'()-]+(?:/[a-zA-Z0-9!_.*'()-]+)*/?)?$",
-      var.group_bucket_prefix
-    ))
-    error_message = "Must be null, a valid S3 bucket name ('my-bucket'), or '<bucket-name>/<prefix>' ('my-bucket/team-a/')."
-  }
+variable "private_sgs" {
+  description = "security groups to attach to private subnet"
+  type = list(string)
+}
+
+variable "public_sgs" {
+  description = "security groups to attach to public subnet"
+  type = list(string)
+  default = []
+}
+
+variable "private_ports" {
+  description = "ports to open on private subnet"
+  type = list(string)
+  default = []
+}
+
+variable "public_ports" {
+  description = "ports to open on public subnet"
+  type = list(string)
+  default = []
 }
 

@@ -1,1 +1,1 @@
-provider.tf.floci
+provider.tf.aws

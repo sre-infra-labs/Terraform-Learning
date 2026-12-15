@@ -1,5 +1,6 @@
 output "caller_identity" {
   value = {
+    is_emulator_active = local.is_emulator_active
     account_id = data.aws_caller_identity.current.account_id
     arn        = data.aws_caller_identity.current.arn
     user_id    = data.aws_caller_identity.current.user_id
@@ -17,3 +18,15 @@ output "public_subnet" {
 output "private_subnet" {
   value = module.vpc.private_subnets
 }
+
+output "s3_bucket" {
+  value = aws_s3_bucket.main.arn
+}
+
+output "ssh_key" {
+  value = {
+            key_name = terraform_data.ssh_key_pair.input.key_name
+            key_file_path = "~/.ssh/${terraform_data.ssh_key_pair.input.key_filename}"
+  }
+}
+

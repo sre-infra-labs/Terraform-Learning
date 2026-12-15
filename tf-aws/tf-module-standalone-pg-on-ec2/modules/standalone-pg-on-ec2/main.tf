@@ -1,165 +1,153 @@
-# create iam group
-resource "aws_iam_group" "group" {
-  name = var.group
-  # path = "/users/"
-}
-
-# assign group permissions
-resource "aws_iam_group_policy_attachment" "permissions" {
-  count = length(var.group_permissions)
-
-  group = aws_iam_group.group.id
-  policy_arn = "arn:aws:iam::aws:policy/${var.group_permissions[count.index]}"
-}
-
-# create iam users
-resource "aws_iam_user" "users" {
-  for_each = var.users
-  name = each.key
-
-  tags = {
-    FullName = each.value.full_name
-    Owner = each.value.owner_email
+# get vpc id
+data "aws_vpc" "selected" {
+  filter {
+    name = "tag:Name"
+    values = [var.vpc]
   }
 }
 
-# add iam users to iam group
-resource "aws_iam_user_group_membership" "membership" {
-  for_each = var.users
-  user = aws_iam_user.users[each.key].id
-
-  groups = [aws_iam_group.group.id]
-}
-
-
-# *****************************************************************************
-# create the bucket (+prefix) if not exists. then assign read/write access to s3 bucket for group
-# *****************************************************************************
-
-# create local variables
+# extract subnet name
 locals {
-  # Split on the first "/" (max 2 parts: [bucket, prefix])
-  bucket_parts = var.group_bucket_prefix != null ? split("/", var.group_bucket_prefix) : []
-
-  s3_bucket        = length(local.bucket_parts) > 0 ? local.bucket_parts[0] : null
-  s3_bucket_prefix = length(local.bucket_parts) > 1 ? join("/", slice(local.bucket_parts, 1, length(local.bucket_parts))) : null
-  has_prefix       = local.s3_bucket_prefix != null && local.s3_bucket_prefix != ""
-  bucket_owner     = var.group_owner_email
+  private_subnet_name = [for s in var.vpc_subnets : s if startswith(lower(s), "private")][0]
+  public_subnet_name = [for s in var.vpc_subnets : s if startswith(lower(s), "public")][0]
 }
 
-# get all s3 buckets if var.group_bucket_prefix is provided
-data "aws_s3_buckets" "all" {
-  count = local.s3_bucket != null ? 1 : 0
-}
+# get private subnet
+data "aws_subnets" "private" {
+  filter {
+    name = "vpc-id"
+    values = [data.aws_vpc.selected.id]
+  }
 
-locals {
-  bucket_exists = local.s3_bucket != null ? contains(data.aws_s3_buckets.all[0].buckets, local.s3_bucket) : false
-}
-
-data "aws_s3_bucket" "existing" {
-  count = local.bucket_exists ? 1 : 0
-
-  bucket = local.s3_bucket
-}
-
-# List objects under the prefix only if the bucket exists AND a prefix was provided
-data "aws_s3_objects" "prefix_check" {
-  count = local.bucket_exists && local.has_prefix ? 1 : 0
-
-  bucket   = local.s3_bucket
-  prefix   = "${local.s3_bucket_prefix}/"
-  max_keys = 1
-}
-
-locals {
-  prefix_exists = (
-    local.bucket_exists && local.has_prefix
-    ? length(data.aws_s3_objects.prefix_check[0].keys) > 0
-    : false
-  )
-}
-
-# create s3 bucket needed
-resource "aws_s3_bucket" "main" {
-  count = local.bucket_exists ? 0 : 1
-
-  bucket = local.s3_bucket
-  bucket_namespace = "global"
-
-  # force_destroy = true
-
-  tags = {
-    Name = local.s3_bucket
-    Owner = local.bucket_owner
+  filter {
+    name = "tag:Name"
+    values = ["private-subnet-az1"]
   }
 }
 
-# Create the empty folder prefixes
-resource "aws_s3_object" "folders" {
-  count = local.has_prefix && !local.prefix_exists ? 1 : 0
+# get public subnet
+data "aws_subnets" "public" {
+  filter {
+    name = "vpc-id"
+    values = [data.aws_vpc.selected.id]
+  }
 
-  # existing bucket -> from data block, newly created bucket -> from resource block
-  bucket = local.bucket_exists ? data.aws_s3_bucket.existing[0].id : aws_s3_bucket.main[0].id
-  key = local.s3_bucket_prefix
-  content_type = "application/x-directory"
+  filter {
+    name = "tag:Name"
+    values = ["public-subnet-az1"]
+  }
 }
 
-resource "aws_iam_policy" "s3_policy" {
-  count = var.group_bucket_prefix != null ? 1 : 0
-
-  name        = "${var.group}-s3-policy"
-  description = "Policy to allow access to s3 bucket ${var.group_bucket_prefix} to iam group ${var.group}"
-
-  policy = local.has_prefix ? jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Effect = "Allow"
-        Action = [
-          "s3:ListBucket"
-        ]
-        Resource = "arn:aws:s3:::${local.s3_bucket}"
-        Condition = {
-          StringLike = {
-            "s3:prefix" = [
-              local.s3_bucket_prefix,
-              "${local.s3_bucket_prefix}/*"
-            ]
-          }
-        }
-      },
-      {
-        Effect = "Allow"
-        Action = [
-          "s3:PutObject",
-          "s3:GetObject",
-          "s3:DeleteObject"
-        ]
-        Resource = "arn:aws:s3:::${local.s3_bucket}/${local.s3_bucket_prefix}/*"
-      }
-    ]
-  }) : jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Effect = "Allow"
-        Action = [
-          "s3:*"
-        ]
-        Resource = [
-          "arn:aws:s3:::${local.s3_bucket}",
-          "arn:aws:s3:::${local.s3_bucket}/*"
-        ]
-      }
-    ]
-  })
+# extract subnet ids
+locals {
+  private_subnet_id = data.aws_subnets.private.ids[0]
+  public_subnet_id = data.aws_subnets.public.ids[0]
 }
 
-resource "aws_iam_group_policy_attachment" "attach_policy" {
-  count = var.group_bucket_prefix != null ? 1 : 0
+# Create an EC2 instance with private nic
+resource "aws_instance" "main" {
+  ami           = var.ami
+  instance_type = var.instance_type
+  key_name      = var.ssh_key_name
 
-  group      = aws_iam_group.group.id
-  policy_arn = aws_iam_policy.s3_policy[0].arn
+  # add private subnet
+  subnet_id     = local.private_subnet_id
+
+  # This introduces implicit dependency
+  # vpc_security_group_ids = [aws_security_group.nginx-sg.id]
+  # associate_public_ip_address = true
+
+  # # add explicit dependency
+  # depends_on = [ aws_security_group.nginx-sg ]
+
+  # user_data = <<-EOF
+  #   #!/bin/bash
+  #   sudo yum install nginx -y
+  #   sudo systemctl enable --now nginx
+  # EOF
+
+  # provisioner "local-exec" {
+  #   command = "aws ec2 wait instance-status-ok --instance-ids ${self.id} --region ap-south-1"
+  # }
+
+  # Waits until AWS reports "2/2 checks passed"
+  provisioner "local-exec" {
+    # command = "aws ec2 wait instance-status-ok --instance-ids ${self.id} --region ${var.region}"
+    command = "aws ec2 wait instance-status-ok --instance-ids ${self.id}"
+  }
+
+  # # Blocks Terraform until cloud-init (user_data) finishes
+  # provisioner "remote-exec" {
+  #   inline = [
+  #     "cloud-init status --wait > /dev/null"
+  #   ]
+
+  #   connection {
+  #     type        = "ssh"
+  #     user        = "ec2-user" # Use "ubuntu" for Ubuntu AMIs
+  #     private_key = file("~/.ssh/${var.ssh_key}.pem")
+  #     host        = self.public_ip
+  #   }
+  # }
+
+
+  tags = {
+    Name = var.instance_name
+    Owner = var.owner
+  }
+}
+
+# get private security groups
+data "aws_security_group" "private" {
+  for_each = toset(var.private_sgs)
+
+  vpc_id = data.aws_vpc.selected.id
+  name   = each.value
+}
+
+# get public security groups
+data "aws_security_group" "public" {
+  for_each = toset(var.public_sgs)
+
+  vpc_id = data.aws_vpc.selected.id
+  name   = each.value
+}
+
+# extract sg ids
+locals {
+  instance_id     = aws_instance.main.id
+  private_nic_id  = aws_instance.main.primary_network_interface_id
+  private_sgs_id  = [for sg_key, sg_value in data.aws_security_group.private: sg_value.id]
+  public_sgs_id   = [for sg_key, sg_value in data.aws_security_group.public: sg_value.id]
+}
+
+# attach sgs to private subnet
+resource "aws_network_interface_sg_attachment" "private" {
+  for_each = data.aws_security_group.private
+
+  security_group_id    = each.value.id
+  network_interface_id = local.private_nic_id
+}
+
+
+# create public nic
+resource "aws_network_interface" "public" {
+  subnet_id = local.public_subnet_id
+}
+
+# add public nic to instance
+resource "aws_network_interface_attachment" "public" {
+  instance_id          = local.instance_id
+  network_interface_id = aws_network_interface.public.id
+  device_index         = 1
+}
+
+# attach sgs to public subnet
+resource "aws_network_interface_sg_attachment" "public" {
+  for_each = data.aws_security_group.public
+
+  security_group_id    = each.value.id
+  network_interface_id = aws_network_interface.public.id
 }
 
 

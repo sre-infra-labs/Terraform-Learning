@@ -27,4 +27,3 @@ variable "subnet_config" {
   }
 }
 
-
