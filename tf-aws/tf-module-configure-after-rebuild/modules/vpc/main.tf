@@ -72,7 +72,7 @@ resource "aws_security_group" "webserver" {
     from_port = 80
     to_port = 80
     protocol = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.vpc_config.cidr_block]
   }
 
   # Inbound HTTP (Port 443)
@@ -80,7 +80,7 @@ resource "aws_security_group" "webserver" {
     from_port = 443
     to_port = 443
     protocol = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.vpc_config.cidr_block]
   }
 
   # Inbound HTTP (Port 8080)
@@ -88,7 +88,7 @@ resource "aws_security_group" "webserver" {
     from_port = 8080
     to_port = 8080
     protocol = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.vpc_config.cidr_block]
   }
 
   tags = {
@@ -107,7 +107,7 @@ resource "aws_security_group" "ssh" {
     from_port = 22
     to_port = 22
     protocol = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.vpc_config.cidr_block]
   }
 
   # Inbound node_exporter (Port 9100)
@@ -115,12 +115,12 @@ resource "aws_security_group" "ssh" {
     from_port = 9100
     to_port = 9100
     protocol = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.vpc_config.cidr_block]
   }
 
   # Inbound Rule: All ICMP IPv4)
   ingress {
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.vpc_config.cidr_block]
     from_port = -1
     protocol = "icmp"
     to_port = -1
@@ -131,7 +131,7 @@ resource "aws_security_group" "ssh" {
     from_port = 0
     to_port = 0
     protocol = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.vpc_config.cidr_block]
   }
 
   tags = {
@@ -150,7 +150,7 @@ resource "aws_security_group" "postgres" {
     from_port = 5432
     to_port = 5432
     protocol = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.vpc_config.cidr_block]
   }
 
   # Inbound pgexporter (Port 9187)
@@ -158,7 +158,7 @@ resource "aws_security_group" "postgres" {
     from_port = 9187
     to_port = 9187
     protocol = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.vpc_config.cidr_block]
   }
 
   tags = {
@@ -177,7 +177,7 @@ resource "aws_security_group" "sqlserver" {
     from_port = 1433
     to_port = 1433
     protocol = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.vpc_config.cidr_block]
   }
 
   # Inbound win_exporter (Port 9182)
@@ -185,7 +185,7 @@ resource "aws_security_group" "sqlserver" {
     from_port = 9182
     to_port = 9182
     protocol = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.vpc_config.cidr_block]
   }
 
   # Inbound sql_exporter (Port 9399)
@@ -193,7 +193,7 @@ resource "aws_security_group" "sqlserver" {
     from_port = 9399
     to_port = 9399
     protocol = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.vpc_config.cidr_block]
   }
 
   tags = {
@@ -212,7 +212,7 @@ resource "aws_security_group" "cockpit" {
     from_port = 9090
     to_port = 9090
     protocol = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.vpc_config.cidr_block]
   }
 
   tags = {

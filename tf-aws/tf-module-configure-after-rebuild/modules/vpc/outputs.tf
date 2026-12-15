@@ -28,4 +28,27 @@ output "private_subnets" {
   value = local.private_subnet_output
 }
 
-
+output "security_groups" {
+  value = {
+    webserver = {
+      sg_id = aws_security_group.webserver.id
+      ports = ["tcp/80","tcp/443","tcp/8080"]
+    },
+    ssh = {
+      sg_id = aws_security_group.ssh.id
+      ports = ["tcp/22","tcp/9100","ICMP","output"]
+    },
+    postgres = {
+      sg_id = aws_security_group.postgres.id
+      ports = ["tcp/5432","tcp/9187"]
+    },
+    sqlserver = {
+      sg_id = aws_security_group.sqlserver.id
+      ports = ["tcp/1433","tcp/9182","tcp/9399"]
+    },
+    cockpit = {
+      sg_id = aws_security_group.cockpit.id
+      ports = ["tcp/9090"]
+    }
+  }
+}

@@ -11,10 +11,6 @@ locals {
   }
 }
 
-output "prefixes_map" {
-  value = local.prefixes_map
-}
-
 # create s3 bucket needed
 resource "aws_s3_bucket" "main" {
   bucket = var.s3_bucket

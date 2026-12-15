@@ -20,13 +20,21 @@ output "private_subnet" {
 }
 
 output "s3_bucket" {
-  value = aws_s3_bucket.main.arn
+  value = {
+    bucket_arn = aws_s3_bucket.main.arn
+    bucket_prefixes = local.prefixes_map
+  }
 }
 
 output "ssh_key" {
   value = {
-            key_name = terraform_data.ssh_key_pair.input.key_name
-            key_file_path = "~/.ssh/${terraform_data.ssh_key_pair.input.key_filename}"
+    key_name = terraform_data.ssh_key_pair.input.key_name
+    key_file_path = "~/.ssh/${terraform_data.ssh_key_pair.input.key_filename}"
   }
 }
+
+output "name" {
+  value = module.vpc.security_groups
+}
+
 
