@@ -52,6 +52,15 @@ resource "aws_security_group" "custom" {
   description = "Ingress rules for custom ports"
   vpc_id      = data.aws_vpc.selected.id
 
+  # Terraform removes AWS's default allow-all egress rule unless it is declared here.
+  # Without it the instance cannot reach package repos or the internet.
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
   tags = {
     Name = "${var.instance_name}-sg"
   }
@@ -99,9 +108,11 @@ locals {
     visudo -cf /etc/sudoers.d/sudo-nopw
     visudo -cf /etc/sudoers.d/shutdown
     usermod -aG sudo-nopw ansible
-    # Give ansible the same SSH keys as the default login account (root on floci, ec2-user on AWS)
+    # Give ansible the same SSH keys as the default login account.
+    # ec2-user first: on AWS, root's authorized_keys has a forced command that rejects logins.
+    # root is the fallback for floci, which has no ec2-user.
     install -d -m 700 -o ansible -g ansible /home/ansible/.ssh
-    for f in /root/.ssh/authorized_keys /home/ec2-user/.ssh/authorized_keys; do
+    for f in /home/ec2-user/.ssh/authorized_keys /root/.ssh/authorized_keys; do
       if [ -s "$f" ]; then
         install -m 600 -o ansible -g ansible "$f" /home/ansible/.ssh/authorized_keys
         break

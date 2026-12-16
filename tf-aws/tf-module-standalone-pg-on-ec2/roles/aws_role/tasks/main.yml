@@ -26,9 +26,9 @@
     path: "{{ pg_data_dir }}/PG_VERSION"
   register: pg_version_file
 
+# postgresql-setup creates the cluster where the systemd unit looks for it
 - name: Initialise database cluster
-  ansible.builtin.command: >
-    runuser -u postgres -- {{ pg_bin_dir }}/initdb -D {{ pg_data_dir }}
+  ansible.builtin.command: /usr/bin/postgresql-setup --initdb
   when: not pg_version_file.stat.exists
 
 - name: Start and enable PostgreSQL service

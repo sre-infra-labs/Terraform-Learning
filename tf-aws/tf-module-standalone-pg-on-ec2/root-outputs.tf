@@ -18,7 +18,7 @@ output "ssh_connection" {
 
 output "postgres_connection" {
   description = "postgres connection command"
-  value = " PGPASSWORD=\"$TF_VAR_my_password\" psql -h 10.0.101.18 -p 5432 -U postgres -d postgres "
+  value = " PGPASSWORD=\"$TF_VAR_my_password\" psql -h ${module.ec2.ec2_details.public_ip} -p 5432 -U postgres -d postgres "
 }
 
 

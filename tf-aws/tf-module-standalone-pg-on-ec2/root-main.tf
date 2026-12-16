@@ -37,3 +37,22 @@ module "ec2" {
   # EOF
 }
 
+# Point hosts.yaml at the instance after apply.
+# Runs only on create/replace; there is no destroy provisioner, so terraform destroy leaves hosts.yaml alone.
+# Uses the public IP when there is one (AWS), otherwise the private IP (floci).
+locals {
+  ansible_host_ip = coalesce(module.ec2.ec2_details.public_ip, module.ec2.ec2_details.private_ip)
+}
+
+resource "terraform_data" "update_ansible_hosts" {
+  triggers_replace = [local.ansible_host_ip, local.is_emulator_active]
+
+  # Sets the instance IP and floci_active (true on floci, false on AWS) in hosts.yaml
+  provisioner "local-exec" {
+    command = <<-EOT
+      sed -i.bak -E 's/^([[:space:]]*ansible_host:).*/\1 ${local.ansible_host_ip}/' hosts.yaml && \
+      sed -i.bak -E 's/^([[:space:]]*floci_active:).*/\1 ${local.is_emulator_active}/' hosts.yaml
+    EOT
+  }
+}
+
