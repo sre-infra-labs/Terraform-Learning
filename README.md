@@ -196,3 +196,15 @@ find . -depth -not -path '*/.git/*' -not -path '*/.terraform/*' -name "*$OLD_TEX
 ' _ "$OLD_TEXT" "$NEW_TEXT" {} +
 ```
 
+#### Remove the aws resources using cli
+
+```bash
+# Unattached ENI (status "available", no instance)
+aws ec2 delete-network-interface --network-interface-id eni-758ad53e4dc302d6d
+
+# Orphaned security group (only referenced by the terminated instance)
+aws ec2 delete-security-group --group-id sg-c2513fca371acd263
+
+```
+
+
