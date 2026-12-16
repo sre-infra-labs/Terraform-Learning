@@ -13,7 +13,7 @@ output "ec2_details" {
 
 output "ssh_connection" {
   description = "ssh connection command"
-  value = " ssh ec2-user@${module.standalone-pg-on-ec2.ec2_details.public_ip} -i ~/.ssh/${local.ssh_key_filename} "
+  value = " ssh ${local.ssh_user}@${module.standalone-pg-on-ec2.ec2_details.public_ip} -i ~/.ssh/${local.ssh_key_filename} "
 }
 
 output "postgres_connection" {
