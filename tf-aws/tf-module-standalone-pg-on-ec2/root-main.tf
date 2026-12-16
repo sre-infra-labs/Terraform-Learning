@@ -12,6 +12,8 @@ locals {
   is_emulator_active  = local.account_id == "000000000000" ? true : false
   ssh_key_filename    = "${local.is_emulator_active?"floci":"aws"}-${var.ssh_key_name}.pem"
   ssh_user            = local.is_emulator_active ? "root" : "ec2-user"
+
+  pg_major_version    = 17
 }
 
 module "standalone-pg-on-ec2" {
@@ -26,6 +28,8 @@ module "standalone-pg-on-ec2" {
   # sgs             = ["postgres","ssh"]
   ports_to_open   = local.ports_to_open
   owner           = var.owner_email
+
+  pg_major_version    = local.pg_major_version
 
   user_data       = <<-EOF
     #!/bin/bash

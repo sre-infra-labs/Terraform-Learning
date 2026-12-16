@@ -103,3 +103,17 @@ variable "ports_to_open" {
   # }
 }
 
+variable "pg_major_version" {
+  description = "PostgreSQL major version (e.g., 14, 15, 16, 17, 18)"
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.pg_major_version == null ? true : can(regex("^[0-9]{2}$", var.pg_major_version))
+    error_message = "PostgreSQL Version should be 2 digit number (14, 15, ...)."
+  }
+}
+
+
+
+

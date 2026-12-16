@@ -22,6 +22,10 @@ locals {
   port_rules_list   = values(local.port_rules)
   get_public_ip     = strcontains(lower(var.vpc_subnet), "public") ? true : false
 
+  pg_user             = "postgres"
+  pg_user_home        = "/var/lib/pgsql"
+  pg_data_directory   = "/var/lib/pgsql/${var.pg_major_version}/data/"
+  pg_log_directory    = "/var/log/postgresql/"
 }
 
 # get subnet
