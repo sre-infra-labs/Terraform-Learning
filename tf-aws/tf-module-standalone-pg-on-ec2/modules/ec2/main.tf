@@ -89,6 +89,8 @@ locals {
   user_setup_script = <<-EOF
     #!/bin/bash
     set -euxo pipefail
+    # Basic tools. cat and more already ship with the base image.
+    dnf install -y nano vim-enhanced less
     id -u ansible >/dev/null 2>&1 || useradd -m ansible
     getent group sudo-nopw >/dev/null || groupadd sudo-nopw
     echo '%sudo-nopw ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/sudo-nopw
@@ -97,6 +99,14 @@ locals {
     visudo -cf /etc/sudoers.d/sudo-nopw
     visudo -cf /etc/sudoers.d/shutdown
     usermod -aG sudo-nopw ansible
+    # Give ansible the same SSH keys as the default login account (root on floci, ec2-user on AWS)
+    install -d -m 700 -o ansible -g ansible /home/ansible/.ssh
+    for f in /root/.ssh/authorized_keys /home/ec2-user/.ssh/authorized_keys; do
+      if [ -s "$f" ]; then
+        install -m 600 -o ansible -g ansible "$f" /home/ansible/.ssh/authorized_keys
+        break
+      fi
+    done
     ${local.ansible_password_script}
   EOF
 

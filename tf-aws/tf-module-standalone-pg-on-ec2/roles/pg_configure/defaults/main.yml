@@ -1,0 +1,6 @@
+---
+pg_data_dir: "/var/lib/pgsql/{{ pg_major_version }}/data"
+pg_service_name: postgresql
+
+# Name of the control-node environment variable holding the postgres password
+pg_password_env_var: TF_VAR_my_password

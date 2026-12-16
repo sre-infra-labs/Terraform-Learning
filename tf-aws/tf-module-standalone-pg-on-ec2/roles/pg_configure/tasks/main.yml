@@ -1,0 +1,106 @@
+---
+# Read the password from the control node and fail early if it is missing
+- name: Read postgres password from the control node environment
+  ansible.builtin.set_fact:
+    pg_password: "{{ lookup('env', pg_password_env_var) }}"
+  no_log: true
+
+- name: Fail if the password environment variable is not set
+  ansible.builtin.assert:
+    that:
+      - pg_password | length > 0
+    fail_msg: "{{ pg_password_env_var }} is not set on the control node"
+    quiet: true
+  no_log: true
+
+# .pgpass format: backslash and colon must be escaped
+- name: Escape password for .pgpass format
+  ansible.builtin.set_fact:
+    pg_password_escaped: '{{ pg_password | replace("\\", "\\\\") | replace(":", "\\:") }}'
+  no_log: true
+
+- name: Get postgres user home directory
+  ansible.builtin.getent:
+    database: passwd
+    key: postgres
+
+- name: Set postgres home directory fact
+  ansible.builtin.set_fact:
+    pg_home: "{{ getent_passwd.postgres[4] }}"
+
+# Listen on all interfaces
+- name: Listen on all addresses
+  ansible.builtin.lineinfile:
+    path: "{{ pg_data_dir }}/postgresql.conf"
+    regexp: "^#?\\s*listen_addresses\\s*="
+    line: "listen_addresses = '*'"
+  notify: "{{ 'restart postgresql (floci)' if floci_active | bool else 'restart postgresql (aws)' }}"
+
+- name: Use scram-sha-256 password encryption
+  ansible.builtin.lineinfile:
+    path: "{{ pg_data_dir }}/postgresql.conf"
+    regexp: "^#?\\s*password_encryption\\s*="
+    line: "password_encryption = 'scram-sha-256'"
+  notify: "{{ 'restart postgresql (floci)' if floci_active | bool else 'restart postgresql (aws)' }}"
+
+# Put the TCP rules first: pg_hba.conf uses the first matching line,
+# and the default 127.0.0.1 / ::1 lines are 'trust'.
+- name: Allow all TCP connections with scram-sha-256
+  ansible.builtin.blockinfile:
+    path: "{{ pg_data_dir }}/pg_hba.conf"
+    marker: "# {mark} ANSIBLE MANAGED: TCP scram-sha-256"
+    insertbefore: BOF
+    block: |
+      host    all    all    0.0.0.0/0    scram-sha-256
+      host    all    all    ::/0         scram-sha-256
+  notify: "{{ 'restart postgresql (floci)' if floci_active | bool else 'restart postgresql (aws)' }}"
+
+- name: Restart PostgreSQL if configuration changed
+  ansible.builtin.meta: flush_handlers
+
+# Password is passed as a psql variable so quoting is handled by psql.
+# The statement goes through stdin: psql does not interpolate :'var' inside -c.
+- name: Set password for postgres user
+  ansible.builtin.command:
+    argv:
+      - runuser
+      - -u
+      - postgres
+      - --
+      - "{{ pg_bin_dir }}/psql"
+      - -v
+      - ON_ERROR_STOP=1
+      - -v
+      - "pw={{ pg_password }}"
+    stdin: "ALTER USER postgres PASSWORD :'pw';"
+  no_log: true
+  changed_when: true
+
+# ~/.pgpass: escape backslash and colon as the format requires
+- name: Write ~/.pgpass for postgres user
+  ansible.builtin.copy:
+    dest: "{{ pg_home }}/.pgpass"
+    content: "*:*:*:postgres:{{ pg_password_escaped }}\n"
+    owner: postgres
+    group: postgres
+    mode: "0600"
+  no_log: true
+
+- name: Verify TCP login as postgres with scram-sha-256
+  ansible.builtin.command:
+    argv:
+      - runuser
+      - -u
+      - postgres
+      - --
+      - "{{ pg_bin_dir }}/psql"
+      - -h
+      - 127.0.0.1
+      - -tAc
+      - "select 'tcp login ok';"
+  register: pg_tcp_check
+  changed_when: false
+
+- name: Show TCP login result
+  ansible.builtin.debug:
+    msg: "{{ pg_tcp_check.stdout }}"

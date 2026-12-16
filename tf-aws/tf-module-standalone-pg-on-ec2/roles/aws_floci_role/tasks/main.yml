@@ -1,0 +1,71 @@
+---
+- name: Install PostgreSQL server package
+  ansible.builtin.dnf:
+    name: "postgresql{{ pg_major_version }}-server"
+    state: present
+
+- name: List files installed by the PostgreSQL server package
+  ansible.builtin.command: rpm -ql postgresql{{ pg_major_version }}-server
+  register: pg_files
+  changed_when: false
+
+- name: Set the PostgreSQL bin directory (directory containing initdb)
+  ansible.builtin.set_fact:
+    pg_bin_dir: "{{ (pg_files.stdout_lines | select('match', '.*/initdb$') | first) | regex_replace('/[^/]*$', '') }}"
+
+- name: Create data directory owned by postgres
+  ansible.builtin.file:
+    path: "{{ pg_data_dir }}"
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: "0700"
+
+- name: Create log directory owned by postgres
+  ansible.builtin.file:
+    path: "{{ pg_log_dir }}"
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: "0755"
+
+- name: Check whether the database cluster is already initialised
+  ansible.builtin.stat:
+    path: "{{ pg_data_dir }}/PG_VERSION"
+  register: pg_version_file
+
+- name: Initialise database cluster
+  ansible.builtin.command: >
+    runuser -u postgres -- {{ pg_bin_dir }}/initdb -D {{ pg_data_dir }}
+  when: not pg_version_file.stat.exists
+
+- name: Check whether PostgreSQL is running
+  ansible.builtin.command: >
+    runuser -u postgres -- {{ pg_bin_dir }}/pg_ctl -D {{ pg_data_dir }} status
+  register: pg_status
+  failed_when: false
+  changed_when: false
+
+# systemd normally creates the socket directory; floci has no systemd
+- name: Create socket directory for PostgreSQL
+  ansible.builtin.file:
+    path: /var/run/postgresql
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: "0775"
+
+- name: Start PostgreSQL with pg_ctl (no systemd in floci)
+  ansible.builtin.command: >
+    runuser -u postgres -- {{ pg_bin_dir }}/pg_ctl -D {{ pg_data_dir }} -l {{ pg_log_file }} start
+  when: pg_status.rc != 0
+
+- name: Verify PostgreSQL is answering queries
+  ansible.builtin.command: >
+    runuser -u postgres -- {{ pg_bin_dir }}/psql -tAc 'select version();'
+  register: pg_check
+  changed_when: false
+
+- name: Show PostgreSQL version
+  ansible.builtin.debug:
+    msg: "{{ pg_check.stdout }}"
