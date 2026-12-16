@@ -6,14 +6,26 @@ data "aws_vpc" "selected" {
   }
 }
 
-# extract subnet name
+# extract ingress port rules
 locals {
-  private_subnet_name = [for s in var.vpc_subnets : s if startswith(lower(s), "private")][0]
-  public_subnet_name = [for s in var.vpc_subnets : s if startswith(lower(s), "public")][0]
+  port_rules = merge([
+    for cidr, rules in coalesce(var.ports_to_open, {}) : {
+      for name, entry in rules : "${cidr}_${name}" => {
+        cidr        = cidr
+        description = name
+        protocol    = lower(split("/", entry)[0])
+        port        = tonumber(split("/", entry)[1])
+      }
+    }
+  ]...)
+
+  port_rules_list   = values(local.port_rules)
+  get_public_ip     = strcontains(lower(var.vpc_subnet), "public") ? true : false
+
 }
 
-# get private subnet
-data "aws_subnets" "private" {
+# get subnet
+data "aws_subnets" "selected" {
   filter {
     name = "vpc-id"
     values = [data.aws_vpc.selected.id]
@@ -21,44 +33,63 @@ data "aws_subnets" "private" {
 
   filter {
     name = "tag:Name"
-    values = ["private-subnet-az1"]
+    values = [var.vpc_subnet]
   }
 }
 
-# get public subnet
-data "aws_subnets" "public" {
-  filter {
-    name = "vpc-id"
-    values = [data.aws_vpc.selected.id]
-  }
+# get security groups
+data "aws_security_group" "selected" {
+  for_each = toset(var.sgs)
 
-  filter {
-    name = "tag:Name"
-    values = ["public-subnet-az1"]
+  vpc_id = data.aws_vpc.selected.id
+  name   = each.value
+}
+
+# create security group for custom ports provided
+resource "aws_security_group" "custom" {
+  count = length(local.port_rules_list) > 0 ? 1 : 0
+
+  name        = "${var.instance_name}-sg"
+  description = "Ingress rules for custom ports"
+  vpc_id      = data.aws_vpc.selected.id
+
+  tags = {
+    Name = "${var.instance_name}-sg"
   }
 }
 
-# extract subnet ids
+# Add firewall exceptions to secondary (public) ENI
+resource "aws_vpc_security_group_ingress_rule" "custom" {
+  for_each = local.port_rules
+
+  description       = "Open ${each.value.description} port ${each.value.protocol}/${each.value.port} for cidr [${each.value.cidr}]"
+  security_group_id = aws_security_group.custom[0].id
+  cidr_ipv4         = each.value.cidr
+  ip_protocol       = each.value.protocol
+  from_port         = each.value.port
+  to_port           = each.value.port
+}
+
+# extract subnet id, security group id
 locals {
-  private_subnet_id = data.aws_subnets.private.ids[0]
-  public_subnet_id = data.aws_subnets.public.ids[0]
+  subnet_id = data.aws_subnets.selected.ids[0]
+
+  selected_sgs_id   = [for sg_key, sg_value in data.aws_security_group.selected: sg_value.id]
+  custom_sg_id      = aws_security_group.custom[0].id
+
+  primary_nic_sgs   = concat(local.selected_sgs_id, [local.custom_sg_id])
 }
 
-# Create an EC2 instance with private nic
+# Create an EC2 instance; AWS creates its primary NIC in the subnet.
+# A public IP can only be auto-assigned when the instance creates the primary NIC,
+# so no pre-created aws_network_interface is used here.
 resource "aws_instance" "main" {
-  ami           = var.ami
-  instance_type = var.instance_type
-  key_name      = var.ssh_key_name
-
-  # add private subnet
-  subnet_id     = local.private_subnet_id
-
-  # This introduces implicit dependency
-  # vpc_security_group_ids = [aws_security_group.nginx-sg.id]
-  # associate_public_ip_address = true
-
-  # # add explicit dependency
-  # depends_on = [ aws_security_group.nginx-sg ]
+  ami                         = var.ami
+  instance_type               = var.instance_type
+  key_name                    = var.ssh_key_name
+  subnet_id                   = local.subnet_id
+  vpc_security_group_ids      = local.primary_nic_sgs
+  associate_public_ip_address = local.get_public_ip
 
   # user_data = <<-EOF
   #   #!/bin/bash
@@ -66,90 +97,15 @@ resource "aws_instance" "main" {
   #   sudo systemctl enable --now nginx
   # EOF
 
-  # provisioner "local-exec" {
-  #   command = "aws ec2 wait instance-status-ok --instance-ids ${self.id} --region ap-south-1"
-  # }
-
   # Waits until AWS reports "2/2 checks passed"
   provisioner "local-exec" {
     # command = "aws ec2 wait instance-status-ok --instance-ids ${self.id} --region ${var.region}"
     command = "aws ec2 wait instance-status-ok --instance-ids ${self.id}"
   }
 
-  # # Blocks Terraform until cloud-init (user_data) finishes
-  # provisioner "remote-exec" {
-  #   inline = [
-  #     "cloud-init status --wait > /dev/null"
-  #   ]
-
-  #   connection {
-  #     type        = "ssh"
-  #     user        = "ec2-user" # Use "ubuntu" for Ubuntu AMIs
-  #     private_key = file("~/.ssh/${var.ssh_key}.pem")
-  #     host        = self.public_ip
-  #   }
-  # }
-
-
   tags = {
     Name = var.instance_name
     Owner = var.owner
   }
 }
-
-# get private security groups
-data "aws_security_group" "private" {
-  for_each = toset(var.private_sgs)
-
-  vpc_id = data.aws_vpc.selected.id
-  name   = each.value
-}
-
-# get public security groups
-data "aws_security_group" "public" {
-  for_each = toset(var.public_sgs)
-
-  vpc_id = data.aws_vpc.selected.id
-  name   = each.value
-}
-
-# extract sg ids
-locals {
-  instance_id     = aws_instance.main.id
-  private_nic_id  = aws_instance.main.primary_network_interface_id
-  private_sgs_id  = [for sg_key, sg_value in data.aws_security_group.private: sg_value.id]
-  public_sgs_id   = [for sg_key, sg_value in data.aws_security_group.public: sg_value.id]
-}
-
-# attach sgs to private subnet
-resource "aws_network_interface_sg_attachment" "private" {
-  for_each = data.aws_security_group.private
-
-  security_group_id    = each.value.id
-  network_interface_id = local.private_nic_id
-}
-
-
-# create public nic
-resource "aws_network_interface" "public" {
-  subnet_id = local.public_subnet_id
-}
-
-# add public nic to instance
-resource "aws_network_interface_attachment" "public" {
-  instance_id          = local.instance_id
-  network_interface_id = aws_network_interface.public.id
-  device_index         = 1
-}
-
-# attach sgs to public subnet
-resource "aws_network_interface_sg_attachment" "public" {
-  for_each = data.aws_security_group.public
-
-  security_group_id    = each.value.id
-  network_interface_id = aws_network_interface.public.id
-}
-
-
-
 

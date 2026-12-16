@@ -1,5 +1,18 @@
 data "aws_caller_identity" "current" {}
 
+locals {
+  ports_to_open = {
+    "0.0.0.0/0" = {
+      "postgres"  = "tcp/5432"
+      "ssh"       = "tcp/22"
+    }
+  }
+
+  account_id          = data.aws_caller_identity.current.account_id
+  is_emulator_active  = local.account_id == "000000000000" ? true : false
+  ssh_key_filename    = "${local.is_emulator_active?"floci":"aws"}-${var.ssh_key_name}.pem"
+}
+
 module "standalone-pg-on-ec2" {
   source          = "./modules/standalone-pg-on-ec2"
 
@@ -8,12 +21,9 @@ module "standalone-pg-on-ec2" {
   instance_type   = "t2.micro"
   ssh_key_name    = var.ssh_key_name
   vpc             = var.vpc
-  vpc_subnets     = ["private-subnet-az1","public-subnet-az1"]
-  private_sgs     = ["postgres"]
-  private_ports   = ["tcp/22"]
-  public_sgs      = ["ssh"]
-  public_ports    = ["tcp/5432"]
-
+  vpc_subnet      = "public-subnet-az1"
+  # sgs             = ["postgres","ssh"]
+  ports_to_open   = local.ports_to_open
   owner           = var.owner_email
 
   user_data       = <<-EOF

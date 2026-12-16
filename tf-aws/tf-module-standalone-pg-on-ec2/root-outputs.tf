@@ -11,8 +11,15 @@ output "ec2_details" {
   value = module.standalone-pg-on-ec2.ec2_details
 }
 
+output "ssh_connection" {
+  description = "ssh connection command"
+  value = " ssh ec2-user@${module.standalone-pg-on-ec2.ec2_details.public_ip} -i ~/.ssh/${local.ssh_key_filename} "
+}
 
-
+output "postgres_connection" {
+  description = "postgres connection command"
+  value = ""
+}
 
 
 

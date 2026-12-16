@@ -1,6 +1,6 @@
 variable "instance_name" {
   description = "ec2 instance name"
-  type = string
+  type        = string
 
   validation {
     condition     = length(var.instance_name) >= 5
@@ -10,8 +10,8 @@ variable "instance_name" {
 
 variable "ami" {
   description = "ec2 instance ami to be used"
-  type = string
-  default = "ami-0593d733c2fc5bd2e" # Amazon Linux 2 AMI
+  type        = string
+  default     = "ami-0593d733c2fc5bd2e" # Amazon Linux 2 AMI
 
   validation {
     condition     = length(var.ami) >= 5
@@ -21,74 +21,85 @@ variable "ami" {
 
 variable "owner" {
   description = "instance owner email id"
-  type = string
+  type        = string
 
   validation {
-    condition = can(regex("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$", var.owner))
+    condition     = can(regex("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$", var.owner))
     error_message = "owner must have a valid email address."
   }
 }
 
 variable "instance_type" {
   description = "ec2 instance type"
-  type = string
-  default = "t2.micro"
+  type        = string
+  default     = "t2.micro"
 
   validation {
-    condition = length(var.instance_type) > 5
+    condition     = length(var.instance_type) > 5
     error_message = "instance_type should be more than 5 characters"
   }
 }
 
 variable "ssh_key_name" {
   description = "ssh key name"
-  type = string
-  default = "ssh-key"
+  type        = string
+  default     = "ssh-key"
+
+  validation {
+    condition     = var.ssh_key_name != null ? length(trimspace(var.ssh_key_name)) > 0 : false
+    error_message = "ssh_key_name must not be null or empty."
+  }
 }
 
 variable "vpc" {
   description = "vpc name"
-  type = string
-  default = "my-vpc"
-}
-
-variable "vpc_subnets" {
-  description = "list of existing subnet names for ec2 instance"
-  type = list(string)
-  default = ["private-subnet-az1","public-subnet-az2"]
+  type        = string
+  default     = "my-vpc"
 
   validation {
-    condition = length(var.vpc_subnets) > 0
-    error_message = "The vpc_subnets list must contain at least one item."
+    condition     = var.vpc != null ? length(trimspace(var.vpc)) > 0 : false
+    error_message = "vpc must not be null or empty."
+  }
+}
+
+variable "vpc_subnet" {
+  description = "Existing subnet name for ec2 instance"
+  type        = string
+  default     = "private-subnet-az1"
+
+  validation {
+    condition     = var.vpc_subnet != null ? length(trimspace(var.vpc_subnet)) > 0 : false
+    error_message = "vpc_subnet must not be null or empty."
   }
 }
 
 variable "user_data" {
   description = "user data code block to execute on ec2 instance"
-  type = string
-  default = null
+  type        = string
+  default     = null
 }
 
-variable "private_sgs" {
-  description = "security groups to attach to private subnet"
-  type = list(string)
+variable "sgs" {
+  description = "List of existing security groups to attach to primary nic."
+  type        = list(string)
+  default     = []
 }
 
-variable "public_sgs" {
-  description = "security groups to attach to public subnet"
-  type = list(string)
-  default = []
-}
+variable "ports_to_open" {
+  description = "Map of CIDR blocks to maps of rule names and protocol/port strings (e.g., \"tcp/5432\")."
+  type        = map(map(string))
+  default     = null
 
-variable "private_ports" {
-  description = "ports to open on private subnet"
-  type = list(string)
-  default = []
-}
+  # default = {
+  #   "0.0.0.0/0" = {
+  #     "postgres" = "tcp/5432"
+  #     "ssh"      = "tcp/22"
+  #   }
+  # }
 
-variable "public_ports" {
-  description = "ports to open on public subnet"
-  type = list(string)
-  default = []
+  # validation {
+  #   condition     = var.ports_to_open != null ? length(var.ports_to_open) > 0 : false
+  #   error_message = "ports_to_open must not be null or empty."
+  # }
 }
 
