@@ -82,6 +82,35 @@ locals {
 # Create an EC2 instance; AWS creates its primary NIC in the subnet.
 # A public IP can only be auto-assigned when the instance creates the primary NIC,
 # so no pre-created aws_network_interface is used here.
+
+# First-boot setup (runs as root via cloud-init). Amazon Linux 2023 tooling:
+# useradd/groupadd (not adduser/addgroup), wheel is not used; sudo-nopw group gets passwordless sudo.
+locals {
+  user_setup_script = <<-EOF
+    #!/bin/bash
+    set -euxo pipefail
+    id -u ansible >/dev/null 2>&1 || useradd -m ansible
+    getent group sudo-nopw >/dev/null || groupadd sudo-nopw
+    echo '%sudo-nopw ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/sudo-nopw
+    echo 'saanvi ALL=(ALL) NOPASSWD: /sbin/shutdown, /sbin/poweroff, /sbin/reboot' > /etc/sudoers.d/shutdown
+    chmod 440 /etc/sudoers.d/sudo-nopw /etc/sudoers.d/shutdown
+    visudo -cf /etc/sudoers.d/sudo-nopw
+    visudo -cf /etc/sudoers.d/shutdown
+    usermod -aG sudo-nopw ansible
+    ${local.ansible_password_script}
+  EOF
+
+  # Password is base64-encoded in the script (no shell quoting issues), and tracing is off
+  # while it is set so it does not appear in cloud-init logs.
+  ansible_password_script = var.ansible_password == null ? "" : <<-EOT
+    set +x
+    echo "ansible:$(echo '${base64encode(var.ansible_password)}' | base64 -d)" | chpasswd
+    set -x
+  EOT
+
+  instance_user_data = join("\n", compact([local.user_setup_script, var.user_data]))
+}
+
 resource "aws_instance" "main" {
   ami                         = var.ami
   instance_type               = var.instance_type
@@ -91,8 +120,8 @@ resource "aws_instance" "main" {
   associate_public_ip_address = local.get_public_ip
 
   # user_data runs only on first boot; replace the instance when it changes so it re-runs
-  # user_data                   = local.instance_user_data
-  # user_data_replace_on_change = true
+  user_data                   = local.instance_user_data
+  user_data_replace_on_change = true
 
   # Waits until AWS reports "2/2 checks passed"
   provisioner "local-exec" {

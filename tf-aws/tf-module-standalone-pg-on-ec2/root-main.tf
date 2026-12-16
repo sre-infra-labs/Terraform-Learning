@@ -28,6 +28,7 @@ module "ec2" {
   # sgs             = ["postgres","ssh"]
   ports_to_open   = local.ports_to_open
   owner           = var.owner_email
+  ansible_password = var.ansible_password
 
   # user_data       = <<-EOF
   #   #!/bin/bash

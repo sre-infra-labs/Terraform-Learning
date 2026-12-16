@@ -33,3 +33,12 @@ variable "ssh_key_name" {
   default = "ssh-key"
 }
 
+# Set with: export TF_VAR_ansible_password='...'
+# Later, replace with a Secrets Manager lookup.
+variable "ansible_password" {
+  description = "Password for the ansible user on the instance (optional)"
+  type        = string
+  default     = null
+  sensitive   = true
+}
+

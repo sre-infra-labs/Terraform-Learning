@@ -79,6 +79,13 @@ variable "user_data" {
   default     = null
 }
 
+variable "ansible_password" {
+  description = "Password for the ansible user (optional; set via TF_VAR_ansible_password)"
+  type        = string
+  default     = null
+  sensitive   = true
+}
+
 variable "sgs" {
   description = "List of existing security groups to attach to primary nic."
   type        = list(string)
