@@ -8,12 +8,12 @@ output "caller_identity" {
 
 output "ec2_details" {
   description = "Details of ec2 instance created."
-  value = module.standalone-pg-on-ec2.ec2_details
+  value = module.ec2.ec2_details
 }
 
 output "ssh_connection" {
   description = "ssh connection command"
-  value = " ssh ${local.ssh_user}@${module.standalone-pg-on-ec2.ec2_details.public_ip} -i ~/.ssh/${local.ssh_key_filename} "
+  value = " ssh ${local.ssh_user}@${module.ec2.ec2_details.public_ip} -i ~/.ssh/${local.ssh_key_filename} "
 }
 
 output "postgres_connection" {

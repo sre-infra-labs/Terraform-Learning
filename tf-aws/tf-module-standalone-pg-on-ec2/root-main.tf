@@ -16,8 +16,8 @@ locals {
   pg_major_version    = 17
 }
 
-module "standalone-pg-on-ec2" {
-  source          = "./modules/standalone-pg-on-ec2"
+module "ec2" {
+  source          = "./modules/ec2"
 
   instance_name   = "my-postgres"
   ami             = "ami-0593d733c2fc5bd2e" # Amazon Linux 2 AMI
@@ -28,8 +28,6 @@ module "standalone-pg-on-ec2" {
   # sgs             = ["postgres","ssh"]
   ports_to_open   = local.ports_to_open
   owner           = var.owner_email
-
-  pg_major_version    = local.pg_major_version
 
   # user_data       = <<-EOF
   #   #!/bin/bash

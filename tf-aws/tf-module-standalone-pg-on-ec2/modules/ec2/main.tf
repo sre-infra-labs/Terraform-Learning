@@ -21,22 +21,6 @@ locals {
 
   port_rules_list   = values(local.port_rules)
   get_public_ip     = strcontains(lower(var.vpc_subnet), "public") ? true : false
-
-  pg_user             = "postgres"
-  pg_user_home        = "/var/lib/pgsql"
-  pg_data_directory   = "/var/lib/pgsql/${var.pg_major_version}/data/"
-  pg_log_directory    = "/var/log/postgresql/"
-
-  # Installs PostgreSQL on first boot (Amazon Linux 2023 versioned packages: postgresql<NN>-server)
-  pg_install_script = <<-EOF
-    #!/bin/bash
-    set -euxo pipefail
-    dnf install -y postgresql${var.pg_major_version}-server
-    postgresql-setup --initdb
-    systemctl enable --now postgresql
-  EOF
-
-  instance_user_data = join("\n", compact([local.pg_install_script, var.user_data]))
 }
 
 # get subnet
@@ -107,8 +91,8 @@ resource "aws_instance" "main" {
   associate_public_ip_address = local.get_public_ip
 
   # user_data runs only on first boot; replace the instance when it changes so it re-runs
-  user_data                   = local.instance_user_data
-  user_data_replace_on_change = true
+  # user_data                   = local.instance_user_data
+  # user_data_replace_on_change = true
 
   # Waits until AWS reports "2/2 checks passed"
   provisioner "local-exec" {
