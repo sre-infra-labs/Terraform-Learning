@@ -11,12 +11,16 @@ locals {
   }
 }
 
+locals {
+  force_destroy = local.is_emulator_active ? true : false
+}
+
 # create s3 bucket needed
 resource "aws_s3_bucket" "main" {
   bucket = var.s3_bucket
   bucket_namespace = "global"
 
-  force_destroy = true
+  force_destroy = local.force_destroy
 
   tags = {
     Name = var.s3_bucket

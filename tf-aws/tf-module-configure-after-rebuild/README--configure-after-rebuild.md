@@ -27,11 +27,10 @@ terraform workspace select aws
 cd /stale-storage/GitHub/Terraform-Learning/tf-aws/tf-module-iam-group-users
 ln -f -s provider.tf.floci provider.tf
 
-# work in [floci] workspace
+# work in [default] workspace for floci emulator
 terraform workspace show
 terraform workspace list
-terraform workspace new floci
-terraform workspace select floci
+terraform workspace select default
 ```
 
 ## Sample INPUT

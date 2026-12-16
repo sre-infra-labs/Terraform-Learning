@@ -72,6 +72,20 @@ terraform state                                   # List all state commands
 # 1. Write an empty-ish resource block, e.g. resource "aws_s3_bucket" "main" {}
 # 2. Import it by its provider-specific ID (for an S3 bucket, the bucket name)
 terraform import aws_s3_bucket.main backups--ajaydwivedi
+
+# Repeat once per entry in local.prefixes (single quotes protect brackets in Bash)
+terraform import 'aws_s3_object.folders["<prefix>"]' "<bucket-name>/<prefix>"
+
+# Single object import
+terraform import aws_s3_object.photograph "<bucket-name>/personal/photograph.png"
+
+terraform import 'aws_s3_object.folders["personal/"]' "backups--ajaydwivedi/personal/"
+terraform import 'aws_s3_object.folders["pgbackrest/"]' "backups--ajaydwivedi/pgbackrest/"
+terraform import 'aws_s3_object.folders["tf-backups/"]' "backups--ajaydwivedi/tf-backups/"
+terraform import aws_s3_object.photograph "backups--ajaydwivedi/personal/photograph.png"
+
+
+
 terraform state list
 terraform state show aws_s3_bucket.main
 
