@@ -31,10 +31,10 @@ module "standalone-pg-on-ec2" {
 
   pg_major_version    = local.pg_major_version
 
-  user_data       = <<-EOF
-    #!/bin/bash
-    sudo yum install nginx -y
-    sudo systemctl enable --now nginx
-  EOF
+  # user_data       = <<-EOF
+  #   #!/bin/bash
+  #   sudo yum install nginx -y
+  #   sudo systemctl enable --now nginx
+  # EOF
 }
 
