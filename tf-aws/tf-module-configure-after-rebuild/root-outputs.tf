@@ -28,8 +28,8 @@ output "s3_bucket" {
 
 output "ssh_key" {
   value = {
-    key_name = terraform_data.ssh_key_pair.input.key_name
-    key_file_path = "~/.ssh/${terraform_data.ssh_key_pair.input.key_filename}"
+    key_name = local.ssh_key_name
+    key_file_path = local.ssh_key_file_path
   }
 }
 
