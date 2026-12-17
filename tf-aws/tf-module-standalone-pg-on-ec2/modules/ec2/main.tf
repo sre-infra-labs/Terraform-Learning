@@ -140,6 +140,11 @@ resource "aws_instance" "main" {
   vpc_security_group_ids      = local.primary_nic_sgs
   associate_public_ip_address = local.get_public_ip
 
+  root_block_device {
+    volume_size = 8
+    volume_type = "gp3"
+  }
+
   # user_data runs only on first boot; replace the instance when it changes so it re-runs
   user_data                   = local.instance_user_data
   user_data_replace_on_change = true

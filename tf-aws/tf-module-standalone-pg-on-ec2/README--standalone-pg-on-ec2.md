@@ -11,31 +11,19 @@
 - install postgres 18 on server
   - test connectivity from client host
 
-## To deplay on AWS
+## To deplay on AWS or Floci
 
 ```bash
-cd /stale-storage/GitHub/Terraform-Learning/tf-aws/tf-module-standalone-pg-on-ec2
-ln -f -s provider.tf.aws provider.tf
+cd ./envs/aws/
+# or
+cd ./envs/floci/
 
-# work in [aws] workspace
-terraform workspace show
-terraform workspace list
-terraform workspace new aws
-terraform workspace select aws
-```
+terraform init -migrate-state
+terraform plan
+terraform apply -auto-approve
 
-## To deploy on Floci (local AWS Emulator)
-
-```bash
-cd /stale-storage/GitHub/Terraform-Learning/tf-aws/tf-module-standalone-pg-on-ec2
-ln -f -s provider.tf.floci provider.tf
-
-# work in [floci] workspace
-terraform workspace show
-terraform workspace list
-terraform workspace new floci
-terraform workspace select floci
-```
+# update hosts.yml file for ansible
+ln -fs hosts.yml ../../hosts.yml
 
 ## Sample INPUT
 
