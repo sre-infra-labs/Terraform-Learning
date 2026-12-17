@@ -1,0 +1,158 @@
+# get vpc id
+data "aws_vpc" "selected" {
+  filter {
+    name = "tag:Name"
+    values = [var.vpc]
+  }
+}
+
+# extract ingress port rules
+locals {
+  port_rules = merge([
+    for cidr, rules in coalesce(var.ports_to_open, {}) : {
+      for name, entry in rules : "${cidr}_${name}" => {
+        cidr        = cidr
+        description = name
+        protocol    = lower(split("/", entry)[0])
+        port        = tonumber(split("/", entry)[1])
+      }
+    }
+  ]...)
+
+  port_rules_list   = values(local.port_rules)
+  get_public_ip     = strcontains(lower(var.vpc_subnet), "public") ? true : false
+}
+
+# get subnet
+data "aws_subnets" "selected" {
+  filter {
+    name = "vpc-id"
+    values = [data.aws_vpc.selected.id]
+  }
+
+  filter {
+    name = "tag:Name"
+    values = [var.vpc_subnet]
+  }
+}
+
+# get security groups
+data "aws_security_group" "selected" {
+  for_each = toset(var.sgs)
+
+  vpc_id = data.aws_vpc.selected.id
+  name   = each.value
+}
+
+# create security group for custom ports provided
+resource "aws_security_group" "custom" {
+  count = length(local.port_rules_list) > 0 ? 1 : 0
+
+  name        = "${var.instance_name}-sg"
+  description = "Ingress rules for custom ports"
+  vpc_id      = data.aws_vpc.selected.id
+
+  # Terraform removes AWS's default allow-all egress rule unless it is declared here.
+  # Without it the instance cannot reach package repos or the internet.
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = "${var.instance_name}-sg"
+  }
+}
+
+# Add firewall exceptions to secondary (public) ENI
+resource "aws_vpc_security_group_ingress_rule" "custom" {
+  for_each = local.port_rules
+
+  description       = "Open ${each.value.description} port ${each.value.protocol}/${each.value.port} for cidr [${each.value.cidr}]"
+  security_group_id = aws_security_group.custom[0].id
+  cidr_ipv4         = each.value.cidr
+  ip_protocol       = each.value.protocol
+  from_port         = each.value.port
+  to_port           = each.value.port
+}
+
+# extract subnet id, security group id
+locals {
+  subnet_id = data.aws_subnets.selected.ids[0]
+
+  selected_sgs_id   = [for sg_key, sg_value in data.aws_security_group.selected: sg_value.id]
+  custom_sg_id      = aws_security_group.custom[0].id
+
+  primary_nic_sgs   = concat(local.selected_sgs_id, [local.custom_sg_id])
+}
+
+# Create an EC2 instance; AWS creates its primary NIC in the subnet.
+# A public IP can only be auto-assigned when the instance creates the primary NIC,
+# so no pre-created aws_network_interface is used here.
+
+# First-boot setup (runs as root via cloud-init). Amazon Linux 2023 tooling:
+# useradd/groupadd (not adduser/addgroup), wheel is not used; sudo-nopw group gets passwordless sudo.
+locals {
+  user_setup_script = <<-EOF
+    #!/bin/bash
+    set -euxo pipefail
+    # Basic tools. cat and more already ship with the base image.
+    dnf install -y nano vim-enhanced less
+    id -u ansible >/dev/null 2>&1 || useradd -m ansible
+    getent group sudo-nopw >/dev/null || groupadd sudo-nopw
+    echo '%sudo-nopw ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/sudo-nopw
+    echo 'saanvi ALL=(ALL) NOPASSWD: /sbin/shutdown, /sbin/poweroff, /sbin/reboot' > /etc/sudoers.d/shutdown
+    chmod 440 /etc/sudoers.d/sudo-nopw /etc/sudoers.d/shutdown
+    visudo -cf /etc/sudoers.d/sudo-nopw
+    visudo -cf /etc/sudoers.d/shutdown
+    usermod -aG sudo-nopw ansible
+    # Give ansible the same SSH keys as the default login account.
+    # ec2-user first: on AWS, root's authorized_keys has a forced command that rejects logins.
+    # root is the fallback for floci, which has no ec2-user.
+    install -d -m 700 -o ansible -g ansible /home/ansible/.ssh
+    for f in /home/ec2-user/.ssh/authorized_keys /root/.ssh/authorized_keys; do
+      if [ -s "$f" ]; then
+        install -m 600 -o ansible -g ansible "$f" /home/ansible/.ssh/authorized_keys
+        break
+      fi
+    done
+    ${local.ansible_password_script}
+  EOF
+
+  # Password is base64-encoded in the script (no shell quoting issues), and tracing is off
+  # while it is set so it does not appear in cloud-init logs.
+  ansible_password_script = var.ansible_password == null ? "" : <<-EOT
+    set +x
+    echo "ansible:$(echo '${base64encode(var.ansible_password)}' | base64 -d)" | chpasswd
+    set -x
+  EOT
+
+  instance_user_data = join("\n", compact([local.user_setup_script, var.user_data]))
+}
+
+resource "aws_instance" "main" {
+  ami                         = var.ami
+  instance_type               = var.instance_type
+  key_name                    = var.ssh_key_name
+  subnet_id                   = local.subnet_id
+  vpc_security_group_ids      = local.primary_nic_sgs
+  associate_public_ip_address = local.get_public_ip
+
+  # user_data runs only on first boot; replace the instance when it changes so it re-runs
+  user_data                   = local.instance_user_data
+  user_data_replace_on_change = true
+
+  # Waits until AWS reports "2/2 checks passed"
+  provisioner "local-exec" {
+    # command = "aws ec2 wait instance-status-ok --instance-ids ${self.id} --region ${var.region}"
+    command = "aws ec2 wait instance-status-ok --instance-ids ${self.id}"
+  }
+
+  tags = {
+    Name = var.instance_name
+    Owner = var.owner
+  }
+}
+
