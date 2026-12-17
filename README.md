@@ -79,10 +79,18 @@ terraform import 'aws_s3_object.folders["<prefix>"]' "<bucket-name>/<prefix>"
 # Single object import
 terraform import aws_s3_object.photograph "<bucket-name>/personal/photograph.png"
 
-terraform import 'aws_s3_object.folders["personal/"]' "backups--ajaydwivedi/personal/"
-terraform import 'aws_s3_object.folders["pgbackrest/"]' "backups--ajaydwivedi/pgbackrest/"
-terraform import 'aws_s3_object.folders["tf-backups/"]' "backups--ajaydwivedi/tf-backups/"
-terraform import aws_s3_object.photograph "backups--ajaydwivedi/personal/photograph.png"
+
+# Get security group and import it
+terraform import 'module.ec2.aws_security_group.custom[0]' sg-aeaefe9b6f5cff963
+
+
+# get security rules
+aws ec2 describe-security-group-rules \
+  --filters Name=group-id,Values=sg-aeaefe9b6f5cff963 \
+  --query "SecurityGroupRules[?!IsEgress].{RuleID:SecurityGroupRuleId,Port:FromPort,CIDR:CidrIpv4}" \
+  --output table
+
+terraform import 'module.ec2.aws_vpc_security_group_ingress_rule.custom["0.0.0.0/0_postgres"]' <sgr-id-for-5432>
 
 
 
