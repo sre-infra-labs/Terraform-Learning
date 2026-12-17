@@ -1,4 +1,4 @@
-# terraform-aws-standalone-pg-on-ec2
+# terraform-aws-elb-n-asg
 
 ## Overview
 

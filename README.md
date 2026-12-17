@@ -182,8 +182,8 @@ grep -A 5 -ir 'resource "aws_s3_bucket" ' ../../
 #### Replace a keyword in all files
 
 ```bash
-OLD_TEXT='iam-group-users'
-NEW_TEXT='standalone-pg-on-ec2'
+OLD_TEXT='standalone-pg-on-ec2'
+NEW_TEXT='elb-n-asg'
 
 grep -rn --exclude-dir={.git,.terraform} "$OLD_TEXT" .
 find . -type f -not -path '*/.git/*' -exec sed -i "s/$OLD_TEXT$/$NEW_TEXT/g" {} +
@@ -192,8 +192,8 @@ find . -type f -not -path '*/.git/*' -exec sed -i "s/$OLD_TEXT$/$NEW_TEXT/g" {} 
 #### Rename matching files and folders (Works on Linux & macOS)
 
 ```bash
-OLD_TEXT='iam-group-users'
-NEW_TEXT='standalone-pg-on-ec2'
+OLD_TEXT='standalone-pg-on-ec2'
+NEW_TEXT='elb-n-asg'
 
 find . -depth -not -path '*/.git/*' -not -path '*/.terraform/*' -name "*$OLD_TEXT*" -exec bash -c '
   for path; do
