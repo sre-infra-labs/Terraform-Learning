@@ -1,7 +1,4 @@
-output "iam_group_details" {
-  description = "Details of iam group, users, permissions & s3 bucket policy."
-  value = {
-    for group_key, mod in module.iam_users : group_key => mod.iam_group_details
-  }
+output "ec2_details" {
+  description = "Details of the EC2 instance created by the module."
+  value       = module.ec2.ec2_details
 }
-

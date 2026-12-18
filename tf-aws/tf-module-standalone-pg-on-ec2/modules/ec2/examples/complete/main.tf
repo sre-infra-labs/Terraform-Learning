@@ -2,22 +2,21 @@ provider "aws" {
   region = "ap-south-1"
 }
 
-module "iam_users" {
-  source              = "./modules/iam-group-users"
+module "ec2" {
+  source = "../../"
 
-  group               = "data-engineers"
-  group_owner_email   = "data_engineers@ajaydwivedi.com"
-  group_permissions   = ["AWSLambda_FullAccess", "AmazonRDSFullAccess", "AmazonECS_FullAccess"]
-  group_bucket_prefix = "data-engineering--ajaydwivedi/bcp-imports"
-  users               = {
-                          anantd = {
-                            owner_email = "anant.dwivedi@ajaydwivedi.com"
-                            full_name   = "Anant Dwivedi"
-                          },
-                          saanvid = {
-                            owner_email = "saanvi.dwivedi@ajaydwivedi.com"
-                            full_name   = "Saanvi Dwivedi"
-                          }
-                        }
+  instance_name = "my-postgres"
+  ami           = "ami-0593d733c2fc5bd2e" # check: must be Amazon Linux 2023 for this region
+  instance_type = "t2.micro"
+  ssh_key_name  = "ssh-key"
+  vpc           = "my-vpc"
+  vpc_subnet    = "public-subnet-az1"
+  owner         = "dba@example.com"
+
+  ports_to_open = {
+    "0.0.0.0/0" = {
+      postgres = "tcp/5432"
+      ssh      = "tcp/22"
+    }
+  }
 }
-
