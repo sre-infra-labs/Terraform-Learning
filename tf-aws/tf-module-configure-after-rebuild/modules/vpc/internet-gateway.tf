@@ -22,9 +22,9 @@ resource "aws_route_table" "main" {
 
 # Attach internet gateway to public subnet
 resource "aws_route_table_association" "main" {
-  for_each = local.public_subnet_ids
+  for_each = aws_subnet.public
 
-  subnet_id = each.value
+  subnet_id = each.value.id
   route_table_id = aws_route_table.main[0].id
 }
 

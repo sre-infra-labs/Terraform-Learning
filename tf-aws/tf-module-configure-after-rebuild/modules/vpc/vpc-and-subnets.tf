@@ -55,7 +55,7 @@ output "public_subnet_ids" {
 }
 
 resource "aws_db_subnet_group" "private" {
-  count = length(local.private_subnet_ids) > 0 ? 1 : 0
+  count = length(local.private_subnet) > 0 ? 1 : 0
 
   name        = "private-subnets"
   description = "Private subnets for multi az setup"
@@ -67,7 +67,7 @@ resource "aws_db_subnet_group" "private" {
 }
 
 resource "aws_db_subnet_group" "public" {
-  count = length(local.public_subnet_ids) > 0 ? 1 : 0
+  count = length(local.public_subnet) > 0 ? 1 : 0
 
   name        = "public-subnets"
   description = "Public subnets for multi az setup"

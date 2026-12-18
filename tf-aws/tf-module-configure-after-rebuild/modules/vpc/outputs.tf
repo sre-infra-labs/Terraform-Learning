@@ -18,6 +18,14 @@ locals {
       az = aws_subnet.private[key].availability_zone
     }
   }
+
+  db_subnet_groups_output = {
+    for group in aws_db_subnet_group.public: group.name => {
+      arn = group.arn
+      description = group.description
+      subnets = group.subnet_ids
+    }
+  }
 }
 
 # Subnet Details
@@ -26,6 +34,11 @@ output "public_subnets" {
 }
 output "private_subnets" {
   value = local.private_subnet_output
+}
+
+# Subnet Groups
+output "db_subnet_groups" {
+  value = local.db_subnet_groups_output
 }
 
 output "security_groups" {

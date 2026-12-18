@@ -19,6 +19,10 @@ output "private_subnet" {
   value = module.vpc.private_subnets
 }
 
+output "db_subnet_groups" {
+  value = module.vpc.db_subnet_groups
+}
+
 output "s3_bucket" {
   value = {
     bucket_arn = aws_s3_bucket.main.arn
@@ -33,7 +37,7 @@ output "ssh_key" {
   }
 }
 
-output "name" {
+output "security_groups" {
   value = module.vpc.security_groups
 }
 
