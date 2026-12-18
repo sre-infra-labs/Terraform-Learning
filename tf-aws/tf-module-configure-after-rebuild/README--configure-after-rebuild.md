@@ -4,33 +4,22 @@ Create required objects like -
 
 - vpc
 - subnets (public + private)
-- s3 bucket
+- security groups in vpc
+- s3 bucket & prefixes
+- db subnet groups
 
-## To deplay on AWS
-
-```bash
-cd /stale-storage/GitHub/Terraform-Learning/tf-aws/tf-module-iam-group-users
-
-ln -f -s provider.tf.aws provider.tf
-
-# work in [aws] workspace
-terraform workspace show
-terraform workspace list
-terraform workspace new aws
-terraform workspace select aws
-
-```
-
-## To deploy on Floci (local AWS Emulator)
+## To deploy terraform IAC
 
 ```bash
-cd /stale-storage/GitHub/Terraform-Learning/tf-aws/tf-module-iam-group-users
-ln -f -s provider.tf.floci provider.tf
+cd /stale-storage/GitHub/Terraform-Learning/tf-aws/tf-module-configure-after-rebuild/
 
-# work in [default] workspace for floci emulator
-terraform workspace show
-terraform workspace list
-terraform workspace select default
+# go to specific directory
+cd ./envs/floci/ # for floci
+# or
+cd ./envs/aws/ # for aws
+
+terraform plan
+terraform apply
 ```
 
 ## Sample INPUT
