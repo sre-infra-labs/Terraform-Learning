@@ -2,6 +2,10 @@
 resource "aws_vpc" "main" {
   cidr_block = var.vpc_config.cidr_block
 
+  # Required for RDS publicly_accessible = true (DNS hostnames default to false on custom VPCs)
+  enable_dns_support   = true
+  enable_dns_hostnames = true
+
   tags = {
     Name = var.vpc_config.name
   }
