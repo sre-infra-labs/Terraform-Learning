@@ -41,26 +41,51 @@ output "db_subnet_groups" {
   value = local.db_subnet_groups_output
 }
 
-output "security_groups" {
+output "security_groups_for_vpc_network" {
   value = {
-    webserver = {
-      sg_id = aws_security_group.webserver.id
+    webserver-vpc = {
+      sg_id = aws_security_group.webserver-vpc.id
       ports = ["tcp/80","tcp/443","tcp/8080"]
     },
-    ssh = {
-      sg_id = aws_security_group.ssh.id
+    ssh-vpc = {
+      sg_id = aws_security_group.ssh-vpc.id
       ports = ["tcp/22","tcp/9100","ICMP","output"]
     },
-    postgres = {
-      sg_id = aws_security_group.postgres.id
+    postgres-vpc = {
+      sg_id = aws_security_group.postgres-vpc.id
       ports = ["tcp/5432","tcp/9187"]
     },
-    sqlserver = {
-      sg_id = aws_security_group.sqlserver.id
+    sqlserver-vpc = {
+      sg_id = aws_security_group.sqlserver-vpc.id
       ports = ["tcp/1433","tcp/9182","tcp/9399"]
     },
-    cockpit = {
-      sg_id = aws_security_group.cockpit.id
+    cockpit-vpc = {
+      sg_id = aws_security_group.cockpit-vpc.id
+      ports = ["tcp/9090"]
+    }
+  }
+}
+
+output "security_groups_for_all" {
+  value = {
+    webserver-all = {
+      sg_id = aws_security_group.webserver-all.id
+      ports = ["tcp/80","tcp/443","tcp/8080"]
+    },
+    ssh-all = {
+      sg_id = aws_security_group.ssh-all.id
+      ports = ["tcp/22","tcp/9100","ICMP","output"]
+    },
+    postgres-all = {
+      sg_id = aws_security_group.postgres-all.id
+      ports = ["tcp/5432","tcp/9187"]
+    },
+    sqlserver-all = {
+      sg_id = aws_security_group.sqlserver-all.id
+      ports = ["tcp/1433","tcp/9182","tcp/9399"]
+    },
+    cockpit-all = {
+      sg_id = aws_security_group.cockpit-all.id
       ports = ["tcp/9090"]
     }
   }
