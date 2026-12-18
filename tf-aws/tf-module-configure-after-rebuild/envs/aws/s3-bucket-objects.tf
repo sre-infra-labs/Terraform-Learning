@@ -9,10 +9,10 @@ locals {
   prefixes_map = {
     for idx, prefix in local.prefixes: tostring(idx+1) => prefix
   }
-}
 
-locals {
   force_destroy = local.is_emulator_active ? true : false
+
+  photograph_path = "../../extras/Photo-Passport-Size-smaller.png"
 }
 
 # create s3 bucket needed
@@ -42,9 +42,9 @@ resource "aws_s3_object" "folders" {
 resource "aws_s3_object" "photograph" {
   bucket       = aws_s3_bucket.main.id
   key          = "personal/photograph.png"
-  source       = "./extras/Photo-Passport-Size-smaller.png"
+  source       = local.photograph_path
   content_type = "image/png"
-  etag         = filemd5("./extras/Photo-Passport-Size-smaller.png")
+  etag         = local.photograph_path
 }
 
 
