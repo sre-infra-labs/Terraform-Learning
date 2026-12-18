@@ -62,6 +62,12 @@ terraform state rm <resource_address>             # Remove a resource from the s
 terraform state pull                              # Pull the current state
 terraform state push <state_file>                 # Push a local state file to the remote backend
 terraform state                                   # List all state commands
+
+
+# to replace only a particular state
+cd ./envs/floci/ # for floci
+terraform state list
+terraform apply -replace='terraform_data.ssh_key_floci[0]'
 ```
 
 ## Importing Existing Resources

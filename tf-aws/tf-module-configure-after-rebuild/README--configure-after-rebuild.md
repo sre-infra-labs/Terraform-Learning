@@ -20,6 +20,11 @@ cd ./envs/aws/ # for aws
 
 terraform plan
 terraform apply
+
+# to replace only a particular state
+cd ./envs/floci/ # for floci
+terraform state list
+terraform apply -replace='terraform_data.ssh_key_floci[0]'
 ```
 
 ## Sample INPUT

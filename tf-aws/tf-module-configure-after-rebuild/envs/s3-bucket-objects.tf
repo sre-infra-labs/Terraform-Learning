@@ -44,7 +44,7 @@ resource "aws_s3_object" "photograph" {
   key          = "personal/photograph.png"
   source       = local.photograph_path
   content_type = "image/png"
-  etag         = local.photograph_path
+  source_hash  = filemd5(local.photograph_path)
 }
 
 
