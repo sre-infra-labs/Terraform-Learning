@@ -4,7 +4,7 @@ all:
       hosts:
         pg-ec2:
           # Update from: terraform output ec2_details (public_ip / private IP)
-          ansible_host: 10.0.101.10
+          ansible_host: 10.0.101.15
       vars:
         # true  -> floci emulator (no systemd): aws_floci_role
         # false -> real AWS (systemd): aws_role
