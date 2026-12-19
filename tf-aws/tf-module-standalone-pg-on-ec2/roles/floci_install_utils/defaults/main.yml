@@ -1,0 +1,34 @@
+---
+# Packages that Amazon Linux 2023 normally ships with. Installed explicitly so
+# a minimal floci image gets the same base as a full AL2023 instance.
+utils_base_packages:
+  - tar
+  - gzip
+  - bzip2
+  - xz
+  - zip
+  - unzip
+  - findutils
+  - which
+  - less
+  - procps-ng        # ps, top, free
+  - iproute          # ip, ss
+  - sudo
+  - util-linux       # mount, lsblk, blkid
+  - e2fsprogs        # mkfs.ext4, e2fsck (needed to format an attached EBS volume)
+
+# Extra utilities requested for day-to-day work on the instance
+utils_extra_packages:
+  - nano
+  - vim-enhanced     # provides the 'vim' command on AL2023
+  - curl             # replaces curl-minimal, which ships on AL2023
+  - openssh-clients  # provides scp, ssh, ssh-keygen
+
+utils_packages: "{{ utils_base_packages + utils_extra_packages }}"
+
+git_repo_packages:
+  - name: bat
+    git_repo: https://github.com/sharkdp/bat/releases
+
+
+
