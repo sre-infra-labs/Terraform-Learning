@@ -100,6 +100,9 @@ locals {
     set -euxo pipefail
     # Basic tools. cat and more already ship with the base image.
     dnf install -y nano vim-enhanced less
+    # Minimal images (floci) may not ship sudo or /etc/sudoers.d; the sudoers files below need both.
+    dnf install -y sudo
+    install -d -m 750 /etc/sudoers.d
     id -u ansible >/dev/null 2>&1 || useradd -m ansible
     getent group sudo-nopw >/dev/null || groupadd sudo-nopw
     echo '%sudo-nopw ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/sudo-nopw
@@ -151,8 +154,35 @@ resource "aws_instance" "main" {
 
   # Waits until AWS reports "2/2 checks passed"
   provisioner "local-exec" {
-    # command = "aws ec2 wait instance-status-ok --instance-ids ${self.id} --region ${var.region}"
-    command = "aws ec2 wait instance-status-ok --instance-ids ${self.id}"
+    # Retry only while the instance is not visible yet (InvalidInstanceID): floci returns
+    # InvalidInstanceID.Malformed for a just-created instance. Any other failure fails immediately.
+    # Hard deadline: 300 seconds in total (AWS only). Each wait call is also capped by the time left.
+    command = <<-EOT
+      if [ "${var.wait_for_status_checks}" != "true" ]; then
+        echo "status-check wait disabled for ${self.id}" >&2
+        exit 0
+      fi
+      end=$(( $(date +%s) + 300 ))
+      while :; do
+        left=$(( end - $(date +%s) ))
+        [ "$left" -gt 0 ] || { echo "instance ${self.id} did not pass status checks within 300s" >&2; exit 1; }
+        out=$(timeout "$left" aws ec2 wait instance-status-ok --instance-ids ${self.id} 2>&1) && { echo "$out"; exit 0; }
+        echo "$out" | grep -q 'InvalidInstanceID' || { echo "aws ec2 wait failed for ${self.id}: $out" >&2; exit 1; }
+        echo "instance ${self.id} not visible yet, retrying in 10s. AWS said: $out" >&2
+        sleep 10
+      done
+    EOT
+  }
+
+  # Floci only: fail the apply if the instance's SSH port (22) is not reachable within 180s.
+  # bash is needed for /dev/tcp; timeout enforces the deadline.
+  provisioner "local-exec" {
+    command = <<-EOT
+      if [ "${var.ssh_port_check}" != "true" ]; then
+        exit 0
+      fi
+      timeout 180 bash -c 'until (exec 3<>/dev/tcp/"$1"/22) 2>/dev/null; do echo "waiting for ssh on $1:22" >&2; sleep 5; done; echo "ssh port 22 open on $1"' _ ${self.private_ip} || { echo "ssh port 22 not reachable on ${self.private_ip} within 180s" >&2; exit 1; }
+    EOT
   }
 
   tags = {

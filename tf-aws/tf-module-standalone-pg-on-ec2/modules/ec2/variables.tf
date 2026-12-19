@@ -79,6 +79,18 @@ variable "user_data" {
   default     = null
 }
 
+variable "wait_for_status_checks" {
+  description = "After create, wait up to 300s for EC2 2/2 status checks. Set false on floci, where the wait is not needed."
+  type        = bool
+  default     = true
+}
+
+variable "ssh_port_check" {
+  description = "After create, fail unless TCP port 22 on the private IP opens within 180s. Set true on floci."
+  type        = bool
+  default     = false
+}
+
 variable "ansible_password" {
   description = "Password for the ansible user (optional; set via TF_VAR_ansible_password)"
   type        = string

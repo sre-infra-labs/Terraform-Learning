@@ -14,6 +14,39 @@ locals {
   ssh_user            = local.is_emulator_active ? "root" : "ec2-user"
 
   pg_major_version    = 17
+
+  # floci only: the floci-aws gateway's address on this VPC's Docker network, found at plan time.
+  # Empty on real AWS (the external lookup below is not run there). The module call only uses
+  # floci_user_data when is_emulator_active, so the empty value is never written anywhere.
+  floci_gateway_ip = try(data.external.floci_gateway[0].result.ip, "")
+
+  # floci only: point the AWS CLI on the instance at the floci gateway in the VPC.
+  # Without this, the CLI sends floci's fake credentials to real AWS and fails with InvalidClientTokenId.
+  floci_user_data = <<-EOT
+    # floci only: send AWS CLI calls to the floci gateway instead of real AWS
+    echo 'export AWS_ENDPOINT_URL=http://${local.floci_gateway_ip}:4566' > /etc/profile.d/floci.sh
+    chmod 644 /etc/profile.d/floci.sh
+  EOT
+}
+
+data "aws_region" "current" {}
+
+data "aws_vpc" "selected" {
+  filter {
+    name   = "tag:Name"
+    values = [var.vpc]
+  }
+}
+
+# Floci names each VPC's Docker network floci-aws-vpc-4566-<region>-<vpc-id>.
+# Only looked up when running against floci.
+data "external" "floci_gateway" {
+  count   = local.is_emulator_active ? 1 : 0
+  program = ["python3", "${path.root}/../scripts/floci-gateway-ip.py"]
+
+  query = {
+    network = "floci-aws-vpc-4566-${data.aws_region.current.region}-${data.aws_vpc.selected.id}"
+  }
 }
 
 module "ec2" {
@@ -30,11 +63,18 @@ module "ec2" {
   owner           = var.owner_email
   ansible_password = var.ansible_password
 
+  # The 2/2 status-check wait is AWS-only; floci instances are usable as soon as they start.
+  wait_for_status_checks = !local.is_emulator_active
+  # floci only: the apply fails if SSH on the new instance is not reachable.
+  ssh_port_check         = local.is_emulator_active
+
   # user_data       = <<-EOF
   #   #!/bin/bash
   #   sudo yum install nginx -y
   #   sudo systemctl enable --now nginx
   # EOF
+  # Changing this replaces the instance (user_data runs on first boot only).
+  user_data        = local.is_emulator_active ? local.floci_user_data : null
 }
 
 # Point hosts.yaml at the instance after apply.
