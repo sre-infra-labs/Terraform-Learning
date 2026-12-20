@@ -15,16 +15,21 @@ locals {
 
   pg_major_version    = 17
 
-  # floci only: the floci-aws gateway's address on this VPC's Docker network, found at plan time.
-  # Empty on real AWS (the external lookup below is not run there). The module call only uses
-  # floci_user_data when is_emulator_active, so the empty value is never written anywhere.
-  floci_gateway_ip = try(data.external.floci_gateway[0].result.ip, "")
+  # floci only: Docker DNS name of the floci-aws container. Resolves on floci_default, and unlike
+  # an IP it stays valid when floci restarts and Docker reassigns container addresses.
+  floci_endpoint_host = "floci-aws"
 
   # floci only: point the AWS CLI on the instance at the floci gateway in the VPC.
   # Without this, the CLI sends floci's fake credentials to real AWS and fails with InvalidClientTokenId.
   floci_user_data = <<-EOT
     # floci only: send AWS CLI calls to the floci gateway instead of real AWS
-    echo 'export AWS_ENDPOINT_URL=http://${local.floci_gateway_ip}:4566' > /etc/profile.d/floci.sh
+    # Login shells (su -, ssh) do not inherit the container env, so the region and the IMDS endpoint
+    # used for the instance profile must be set here too.
+    cat > /etc/profile.d/floci.sh <<'FLOCI_ENV'
+    export AWS_ENDPOINT_URL=http://${local.floci_endpoint_host}:4566
+    export AWS_DEFAULT_REGION=ap-south-1
+    export AWS_EC2_METADATA_SERVICE_ENDPOINT=http://${local.floci_endpoint_host}:9169
+    FLOCI_ENV
     chmod 644 /etc/profile.d/floci.sh
   EOT
 }
@@ -35,19 +40,6 @@ data "aws_vpc" "selected" {
   filter {
     name   = "tag:Name"
     values = [var.vpc]
-  }
-}
-
-# Floci names each VPC's Docker network floci-aws-vpc-4566-<region>-<vpc-id>.
-# Only looked up when running against floci.
-data "external" "floci_gateway" {
-  count   = local.is_emulator_active ? 1 : 0
-  program = ["python3", "${path.root}/../scripts/floci-gateway-ip.py"]
-
-  query = {
-    network          = "floci-aws-vpc-4566-${data.aws_region.current.region}-${data.aws_vpc.selected.id}"
-    # floci-aws is not always on the VPC network; EC2 instances are always on floci_default.
-    fallback_network = "floci_default"
   }
 }
 

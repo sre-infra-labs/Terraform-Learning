@@ -18,6 +18,7 @@ utils_base_packages:
   - e2fsprogs        # mkfs.ext4, e2fsck (needed to format an attached EBS volume)
   - groff            # reading help documents
   - mandoc           # for man command
+  - iputils          # ping
 
 # Extra utilities requested for day-to-day work on the instance
 utils_extra_packages:
