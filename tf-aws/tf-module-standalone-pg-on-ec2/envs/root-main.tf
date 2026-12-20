@@ -45,7 +45,9 @@ data "external" "floci_gateway" {
   program = ["python3", "${path.root}/../scripts/floci-gateway-ip.py"]
 
   query = {
-    network = "floci-aws-vpc-4566-${data.aws_region.current.region}-${data.aws_vpc.selected.id}"
+    network          = "floci-aws-vpc-4566-${data.aws_region.current.region}-${data.aws_vpc.selected.id}"
+    # floci-aws is not always on the VPC network; EC2 instances are always on floci_default.
+    fallback_network = "floci_default"
   }
 }
 

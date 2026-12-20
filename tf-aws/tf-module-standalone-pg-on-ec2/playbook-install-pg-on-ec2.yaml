@@ -48,6 +48,11 @@
       ansible.builtin.include_role:
         name: pg_configure
 
+    - name: Final Tasks (floci emulator)
+      ansible.builtin.include_role:
+        name: floci_final_step
+      when: floci_active | bool
+
     # Password is not printed; export it from TF_VAR_my_password or type it at the prompt
     - name: Show psql command to connect from this machine
       ansible.builtin.debug:

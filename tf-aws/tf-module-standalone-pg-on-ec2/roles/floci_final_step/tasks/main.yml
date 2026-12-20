@@ -1,0 +1,69 @@
+---
+# 1. Install the autostart script inside the floci instance container.
+- name: Make sure the local sbin directory exists
+  ansible.builtin.file:
+    path: "{{ floci_autostart_script | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Install floci-autostart.sh (starts sshd and PostgreSQL)
+  ansible.builtin.template:
+    src: floci-autostart.sh.j2
+    dest: "{{ floci_autostart_script }}"
+    owner: root
+    group: root
+    mode: "0755"
+  register: autostart_script
+
+# 2. Fallback trigger: every login shell (ssh, or a shell started by the instance user)
+#    runs the same script in the background. It is idempotent, so a login on a healthy
+#    instance does nothing.
+- name: Run floci-autostart.sh on login shells
+  ansible.builtin.template:
+    src: floci-profile.sh.j2
+    dest: /etc/profile.d/floci-autostart.sh
+    owner: root
+    group: root
+    mode: "0644"
+
+# 3. Run it now, so the services are up at the end of this play.
+- name: Start sshd and PostgreSQL now
+  ansible.builtin.command: "{{ floci_autostart_script }}"
+  register: autostart_run
+  changed_when: "'started' in autostart_run.stdout"
+  failed_when: autostart_run.rc != 0
+
+# 4. Verify that both services answer.
+- name: Wait for sshd on port {{ floci_ssh_port }}
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: "{{ floci_ssh_port }}"
+    timeout: 30
+
+- name: Wait for PostgreSQL on port {{ floci_pg_port }}
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: "{{ floci_pg_port }}"
+    timeout: 60
+
+- name: Check PostgreSQL answers queries
+  ansible.builtin.command:
+    argv:
+      - runuser
+      - -u
+      - postgres
+      - --
+      - "{{ floci_pg_bin_dir }}/psql"
+      - -tAc
+      - select 'postgres ok';
+  register: pg_final_check
+  changed_when: false
+
+- name: Show autostart result
+  ansible.builtin.debug:
+    msg:
+      - "Autostart script: {{ floci_autostart_script }} (log: {{ floci_autostart_log }})"
+      - "{{ autostart_run.stdout_lines }}"
+      - "PostgreSQL: {{ pg_final_check.stdout }}"
