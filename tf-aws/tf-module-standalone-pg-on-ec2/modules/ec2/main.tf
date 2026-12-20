@@ -143,6 +143,9 @@ resource "aws_instance" "main" {
   vpc_security_group_ids      = local.primary_nic_sgs
   associate_public_ip_address = local.get_public_ip
 
+  # Gives the instance temporary credentials for the role via IMDS; no access keys on the box.
+  iam_instance_profile = var.iam_instance_profile
+
   root_block_device {
     volume_size = 8
     volume_type = "gp3"

@@ -98,6 +98,12 @@ variable "ansible_password" {
   sensitive   = true
 }
 
+variable "iam_instance_profile" {
+  description = "Name of an existing IAM instance profile to attach (e.g. pgbackrest-on-ec2-access-s3-profile). null = none."
+  type        = string
+  default     = null
+}
+
 variable "sgs" {
   description = "List of existing security groups to attach to primary nic."
   type        = list(string)
