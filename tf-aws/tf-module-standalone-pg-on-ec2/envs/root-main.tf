@@ -93,6 +93,14 @@ locals {
 resource "terraform_data" "update_ansible_hosts" {
   triggers_replace = [local.ansible_host_ip, local.is_emulator_active]
 
+  # Fail the apply when floci gave the instance a loopback public IP (see above).
+  lifecycle {
+    precondition {
+      condition     = !startswith(coalesce(local.ec2_public_ip, ""), "127.")
+      error_message = "rebuild floci setup again as public ip is incorrectly assigned."
+    }
+  }
+
   # Sets the instance IP and floci_active (true on floci, false on AWS) in hosts.yaml
   provisioner "local-exec" {
     command = <<-EOT
