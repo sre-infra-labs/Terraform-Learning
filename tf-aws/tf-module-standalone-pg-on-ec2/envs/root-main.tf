@@ -80,9 +80,14 @@ module "ec2" {
 
 # Point hosts.yaml at the instance after apply.
 # Runs only on create/replace; there is no destroy provisioner, so terraform destroy leaves hosts.yaml alone.
-# Uses the public IP when there is one (AWS), otherwise the private IP (floci).
+# Uses the public IP when it is a real address (AWS), otherwise the private IP.
+# floci reports public_ip as 127.0.0.1 (public_dns "localhost") for instances with a public IP,
+# which is not reachable from the ansible host, so loopback addresses are skipped.
 locals {
-  ansible_host_ip = coalesce(module.ec2.ec2_details.public_ip, module.ec2.ec2_details.private_ip)
+  ec2_public_ip   = module.ec2.ec2_details.public_ip
+  ec2_private_ip  = module.ec2.ec2_details.private_ip
+  has_public_ip   = local.ec2_public_ip != null && local.ec2_public_ip != "" && !startswith(local.ec2_public_ip, "127.")
+  ansible_host_ip = local.has_public_ip ? local.ec2_public_ip : local.ec2_private_ip
 }
 
 resource "terraform_data" "update_ansible_hosts" {

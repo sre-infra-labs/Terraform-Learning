@@ -67,6 +67,7 @@ terraform state                                   # List all state commands
 # to replace only a particular state
 cd ./envs/floci/ # for floci
 terraform state list
+terraform apply -replace='module.ec2.aws_instance.main'
 terraform apply -replace='terraform_data.ssh_key_floci[0]'
 ```
 
