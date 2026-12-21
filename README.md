@@ -17,6 +17,30 @@ IaC allows you to build, change, and manage your infrastruture in a safe,
 consistent, and repeatable way by defining resource configurations that
 you can version, reuse, and share.
 
+# Basic Terraform Concepts
+
+| Term            | Meaning                                                                                              | Example                                                        |
+| --------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Configuration   | The `.tf` files that describe the infrastructure you want                                            | `root-main.tf`, `provider.tf`                                  |
+| Provider        | A plugin that talks to an API (AWS, Azure, GCP, Kubernetes, ...). Installed by `terraform init`      | `provider "aws" { region = "ap-south-1" }`                     |
+| Resource        | A piece of infrastructure Terraform creates and manages                                              | `resource "aws_s3_bucket" "main" { ... }`                      |
+| Data source     | A read-only lookup of something that already exists                                                  | `data "aws_vpc" "selected" { ... }`                            |
+| Variable        | An input value that makes a configuration reusable                                                   | `variable "instance_type" { type = string }`                   |
+| Local           | A named expression used inside a configuration (not an input)                                        | `locals { ec2_public_ip = ... }`                               |
+| Output          | A value printed after apply and readable by other configurations                                     | `output "ec2_details" { value = ... }`                         |
+| Module          | A reusable group of resources, called from another configuration                                     | `module "ec2" { source = "../../modules/ec2" }`                 |
+| Provisioner     | An action run on a resource at create or destroy time (for example `local-exec`)                     | `provisioner "local-exec" { command = "..." }`                 |
+| Lifecycle       | Per-resource rules: `precondition` / `postcondition` checks, `prevent_destroy`, `create_before_destroy` | `lifecycle { precondition { ... } }`                           |
+| State           | Terraform's record of what it created, mapping configuration to real IDs (`terraform.tfstate`)       | `terraform state list`                                         |
+| Backend         | Where state is stored: local disk, or remote such as S3 with locking                                 | `backend "s3" { bucket = "..." }`                              |
+| Plan            | A preview of the create, change, and destroy actions Terraform would take                            | `terraform plan`                                               |
+| Apply           | Carries out the plan and updates the state                                                           | `terraform apply`                                              |
+| Drift           | A difference between real infrastructure and the state, caused by changes made outside Terraform    | A console edit, or an emulator that lost a resource            |
+| Replace         | Destroy and recreate one resource, forced by hand or by a changed argument                           | `terraform apply -replace='module.ec2.aws_instance.main'`      |
+| Import          | Bring an existing resource under Terraform management by recording it in state                      | `terraform import aws_s3_bucket.main <bucket-name>`            |
+| Workspace       | Separate state files for the same configuration (for example `dev` and `prod`)                       | `terraform workspace select dev`                               |
+| Registry        | The public catalog of providers and modules that `terraform init` downloads from                    | `hashicorp/aws`                                                |
+
 # Terraform Workflow
 
 ```text
