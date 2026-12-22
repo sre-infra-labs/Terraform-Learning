@@ -96,7 +96,7 @@ resource "terraform_data" "update_ansible_hosts" {
   # Fail the apply when floci gave the instance a loopback public IP (see above).
   lifecycle {
     precondition {
-      condition     = !startswith(coalesce(local.ec2_public_ip, ""), "127.")
+      condition     = !startswith(local.ec2_public_ip == null ? "" : local.ec2_public_ip, "127.")
       error_message = "rebuild floci setup again as public ip is incorrectly assigned."
     }
   }

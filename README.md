@@ -19,27 +19,27 @@ you can version, reuse, and share.
 
 # Basic Terraform Concepts
 
-| Term            | Meaning                                                                                              | Example                                                        |
-| --------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Configuration   | The `.tf` files that describe the infrastructure you want                                            | `root-main.tf`, `provider.tf`                                  |
-| Provider        | A plugin that talks to an API (AWS, Azure, GCP, Kubernetes, ...). Installed by `terraform init`      | `provider "aws" { region = "ap-south-1" }`                     |
-| Resource        | A piece of infrastructure Terraform creates and manages                                              | `resource "aws_s3_bucket" "main" { ... }`                      |
-| Data source     | A read-only lookup of something that already exists                                                  | `data "aws_vpc" "selected" { ... }`                            |
-| Variable        | An input value that makes a configuration reusable                                                   | `variable "instance_type" { type = string }`                   |
-| Local           | A named expression used inside a configuration (not an input)                                        | `locals { ec2_public_ip = ... }`                               |
-| Output          | A value printed after apply and readable by other configurations                                     | `output "ec2_details" { value = ... }`                         |
-| Module          | A reusable group of resources, called from another configuration                                     | `module "ec2" { source = "../../modules/ec2" }`                 |
-| Provisioner     | An action run on a resource at create or destroy time (for example `local-exec`)                     | `provisioner "local-exec" { command = "..." }`                 |
-| Lifecycle       | Per-resource rules: `precondition` / `postcondition` checks, `prevent_destroy`, `create_before_destroy` | `lifecycle { precondition { ... } }`                           |
-| State           | Terraform's record of what it created, mapping configuration to real IDs (`terraform.tfstate`)       | `terraform state list`                                         |
-| Backend         | Where state is stored: local disk, or remote such as S3 with locking                                 | `backend "s3" { bucket = "..." }`                              |
-| Plan            | A preview of the create, change, and destroy actions Terraform would take                            | `terraform plan`                                               |
-| Apply           | Carries out the plan and updates the state                                                           | `terraform apply`                                              |
-| Drift           | A difference between real infrastructure and the state, caused by changes made outside Terraform    | A console edit, or an emulator that lost a resource            |
-| Replace         | Destroy and recreate one resource, forced by hand or by a changed argument                           | `terraform apply -replace='module.ec2.aws_instance.main'`      |
-| Import          | Bring an existing resource under Terraform management by recording it in state                      | `terraform import aws_s3_bucket.main <bucket-name>`            |
-| Workspace       | Separate state files for the same configuration (for example `dev` and `prod`)                       | `terraform workspace select dev`                               |
-| Registry        | The public catalog of providers and modules that `terraform init` downloads from                    | `hashicorp/aws`                                                |
+| Term          | Meaning                                                                                                 | Example                                                   |
+| ------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Configuration | The `.tf` files that describe the infrastructure you want                                               | `root-main.tf`, `provider.tf`                             |
+| Provider      | A plugin that talks to an API (AWS, Azure, GCP, Kubernetes, ...). Installed by `terraform init`         | `provider "aws" { region = "ap-south-1" }`                |
+| Resource      | A piece of infrastructure Terraform creates and manages                                                 | `resource "aws_s3_bucket" "main" { ... }`                 |
+| Data source   | A read-only lookup of something that already exists                                                     | `data "aws_vpc" "selected" { ... }`                       |
+| Variable      | An input value that makes a configuration reusable                                                      | `variable "instance_type" { type = string }`              |
+| Local         | A named expression used inside a configuration (not an input)                                           | `locals { ec2_public_ip = ... }`                          |
+| Output        | A value printed after apply and readable by other configurations                                        | `output "ec2_details" { value = ... }`                    |
+| Module        | A reusable group of resources, called from another configuration                                        | `module "ec2" { source = "../../modules/ec2" }`           |
+| Provisioner   | An action run on a resource at create or destroy time (for example `local-exec`)                        | `provisioner "local-exec" { command = "..." }`            |
+| Lifecycle     | Per-resource rules: `precondition` / `postcondition` checks, `prevent_destroy`, `create_before_destroy` | `lifecycle { precondition { ... } }`                      |
+| State         | Terraform's record of what it created, mapping configuration to real IDs (`terraform.tfstate`)          | `terraform state list`                                    |
+| Backend       | Where state is stored: local disk, or remote such as S3 with locking                                    | `backend "s3" { bucket = "..." }`                         |
+| Plan          | A preview of the create, change, and destroy actions Terraform would take                               | `terraform plan`                                          |
+| Apply         | Carries out the plan and updates the state                                                              | `terraform apply`                                         |
+| Drift         | A difference between real infrastructure and the state, caused by changes made outside Terraform        | A console edit, or an emulator that lost a resource       |
+| Replace       | Destroy and recreate one resource, forced by hand or by a changed argument                              | `terraform apply -replace='module.ec2.aws_instance.main'` |
+| Import        | Bring an existing resource under Terraform management by recording it in state                          | `terraform import aws_s3_bucket.main <bucket-name>`       |
+| Workspace     | Separate state files for the same configuration (for example `dev` and `prod`)                          | `terraform workspace select dev`                          |
+| Registry      | The public catalog of providers and modules that `terraform init` downloads from                        | `hashicorp/aws`                                           |
 
 # Terraform Workflow
 
@@ -130,6 +130,7 @@ terraform state show aws_s3_bucket.main
 
 # 3. Run plan and adjust the config until it shows no changes
 terraform plan
+
 ```
 
 Terraform 1.5+ can also import declaratively with an `import` block, which can be reviewed in a plan:
@@ -145,6 +146,65 @@ import {
 terraform plan -generate-config-out=generated.tf   # optionally draft the resource config
 terraform apply
 ```
+
+## Drift Detection and Handling
+
+Drift is a difference between what Terraform's state says exists and what really exists in the cloud (or emulator). It happens when someone changes or deletes a resource outside Terraform, or when the provider's view of a resource changes.
+
+Terraform refreshes state from the real resources during `plan` and `apply`, so drift shows up as planned changes.
+
+### Find drift
+
+```bash
+terraform plan                          # refresh + show every difference from the config
+terraform plan -refresh-only            # show only differences between state and real resources
+terraform plan -detailed-exitcode       # exit 0 = no changes, 2 = changes pending, 1 = error (for CI)
+terraform state show <address>          # what state holds for one resource
+terraform output                        # outputs from the last apply (can be stale)
+```
+
+Cross-check against the cloud CLI for the resource you care about:
+
+```bash
+aws ec2 describe-instances --instance-ids <id>
+aws iam get-instance-profile --instance-profile-name <name> --query 'InstanceProfile.Roles[].RoleName'
+```
+
+Example from this project: Floci restarted and lost its IAM roles and policies, but the state for `tf-module-configure-after-rebuild` still listed them. The next `terraform plan` showed `aws_iam_role.pgbackrest` and `aws_iam_policy.pgbackrest_s3` as "will be created", which is drift found by refresh.
+
+### Handle drift
+
+Pick the option that matches what you want to keep:
+
+| Goal                                                             | Command or change                                                                             |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Put the real resource back to match the config                   | `terraform apply` (re-creates or updates the drifted resource)                                |
+| Keep the real value and update the config to match               | Edit the `.tf` file to the real value, then `terraform plan` should show no changes           |
+| Keep the real value in state only, with no config change         | `terraform apply -refresh-only`                                                               |
+| Force one resource to be rebuilt                                 | `terraform apply -replace='<address>'` (destroys and recreates it)                            |
+| Resource was deleted outside Terraform and you no longer want it | Remove its block from the config, then `terraform state rm <address>` if it is still in state |
+| Resource exists in the cloud but not in state                    | Write the block, then `terraform import <address> <id>`                                       |
+| Attribute changes on its own and should be ignored               | `lifecycle { ignore_changes = [tags] }` in the resource                                       |
+
+Example: rebuild the EC2 instance without touching the IAM stack.
+
+```bash
+cd envs/floci
+terraform state list
+terraform apply -replace='module.ec2.aws_instance.main'
+```
+
+### Safety checklist
+
+- Read the plan before you apply. `-replace` destroys the resource before it creates the new one.
+- Back up state before manual state commands: `terraform state pull > backup-$(date +%F).tfstate`.
+- `apply -refresh-only` updates only the state file. It does not change real infrastructure.
+- `prevent_destroy = true` blocks accidental destroys of important resources.
+- `precondition` blocks in `lifecycle` stop an apply when a value is wrong, as the `update_ansible_hosts` check does for loopback public IPs.
+
+### Drift that Terraform cannot see
+
+`local-exec` side effects are not tracked. The `hosts.yaml` file in this project is only rewritten when the `terraform_data.update_ansible_hosts` triggers change, so if the instance is rebuilt outside Terraform, `hosts.yaml` can be stale until the next apply that changes a trigger.
 
 ## Workspaces
 
