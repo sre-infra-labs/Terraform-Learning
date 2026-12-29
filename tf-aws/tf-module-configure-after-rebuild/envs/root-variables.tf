@@ -27,3 +27,11 @@ variable "ssh_key_name" {
   default = "ssh-key"
 }
 
+# Supply the CA certificate via environment, never commit it:
+#   export TF_VAR_ca_certificate="$(cat ~/.ssh/ca-certificates/ca.crt)"
+
+variable "ca_certificate" {
+  description = "PEM CA certificate (ca.crt) for the Roles Anywhere trust anchor. Set via TF_VAR_ca_certificate."
+  type        = string
+}
+

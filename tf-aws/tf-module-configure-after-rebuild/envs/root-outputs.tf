@@ -45,3 +45,20 @@ output "security_groups_for_all" {
   value = module.vpc.security_groups_for_all
 }
 
+output "roles_anywhere_trust_anchor_arn" {
+  value = module.roles_anywhere.trust_anchor_arn
+}
+
+output "roles_anywhere_role_arns" {
+  value = module.roles_anywhere.role_arns
+}
+
+output "roles_anywhere_profile_arns" {
+  value = module.roles_anywhere.profile_arns
+}
+
+output "roles_anywhere_aws_config_snippet" {
+  value = module.roles_anywhere.aws_config_snippet
+}
+
+
