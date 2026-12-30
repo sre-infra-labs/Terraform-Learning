@@ -1,9 +1,13 @@
 # get vpc id
 data "aws_vpc" "selected" {
-  filter {
-    name = "tag:Name"
-    values = [var.vpc]
+  tags = {
+    Name = var.vpc
   }
+
+  # filter {
+  #   name = "tag:Name"
+  #   values = [var.vpc]
+  # }
 }
 
 # extract ingress port rules
@@ -44,46 +48,62 @@ data "aws_security_group" "selected" {
   name   = each.value
 }
 
-# create security group for custom ports provided
+# create instance specific security group
 resource "aws_security_group" "custom" {
-  count = length(local.port_rules_list) > 0 ? 1 : 0
+  # count = length(local.port_rules_list) > 0 ? 1 : 0
 
   name        = "${var.instance_name}-sg"
-  description = "Ingress rules for custom ports"
+  description = "Security group for default inbound/outbound rules, plus additional custom ports"
   vpc_id      = data.aws_vpc.selected.id
-
-  # Terraform removes AWS's default allow-all egress rule unless it is declared here.
-  # Without it the instance cannot reach package repos or the internet.
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
 
   tags = {
     Name = "${var.instance_name}-sg"
   }
 }
 
-# Add firewall exceptions to secondary (public) ENI
+# Self rule
+resource "aws_vpc_security_group_ingress_rule" "allow_self" {
+  security_group_id            = aws_security_group.custom.id
+  description                  = "Allow all inbound traffic from self"
+  ip_protocol                  = "-1"
+  referenced_security_group_id = aws_security_group.custom.id
+}
+
+# Custom ports specified in Input parameters
 resource "aws_vpc_security_group_ingress_rule" "custom" {
   for_each = local.port_rules
 
   description       = "Open ${each.value.description} port ${each.value.protocol}/${each.value.port} for cidr [${each.value.cidr}]"
-  security_group_id = aws_security_group.custom[0].id
+  security_group_id = aws_security_group.custom.id
   cidr_ipv4         = each.value.cidr
   ip_protocol       = each.value.protocol
   from_port         = each.value.port
   to_port           = each.value.port
 }
 
+# Ipv4 Outbound rules
+resource "aws_vpc_security_group_egress_rule" "allow_all_ipv4" {
+  security_group_id = aws_security_group.custom.id
+  description       = "Allow all outbound IPv4 traffic"
+  ip_protocol       = "-1"
+  cidr_ipv4         = "0.0.0.0/0"
+}
+
+# Ipv6 Outbound rules
+resource "aws_vpc_security_group_egress_rule" "allow_all_ipv6" {
+  security_group_id = aws_security_group.custom.id
+  description       = "Allow all outbound IPv6 traffic"
+  ip_protocol       = "-1"
+  cidr_ipv6         = "::/0"
+}
+
+
 # extract subnet id, security group id
 locals {
   subnet_id = data.aws_subnets.selected.ids[0]
 
   selected_sgs_id   = [for sg_key, sg_value in data.aws_security_group.selected: sg_value.id]
-  custom_sg_id      = aws_security_group.custom[0].id
+  custom_sg_id      = aws_security_group.custom.id
 
   primary_nic_sgs   = concat(local.selected_sgs_id, [local.custom_sg_id])
 }

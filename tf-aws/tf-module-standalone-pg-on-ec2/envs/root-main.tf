@@ -97,7 +97,7 @@ resource "terraform_data" "update_ansible_hosts" {
   lifecycle {
     precondition {
       condition     = !startswith(local.ec2_public_ip == null ? "" : local.ec2_public_ip, "127.")
-      error_message = "rebuild floci setup again as public ip is incorrectly assigned."
+      error_message = "Rebuild floci using docker compose as public ip is getting incorrectly assigned."
     }
   }
 
