@@ -1,7 +1,6 @@
 ---
 # Defaults for this role only.
 
-mode_file_private: "0600"
 
 pg_passwd_db: passwd
 
@@ -31,13 +30,9 @@ pg_pgpass_name: .pgpass
 
 pg_pgpass_line: "*:*:*:{{ pg_user }}:{{ pg_password_escaped }}\n"
 
-pgpass_escape_backslash_from: '\'
 
-pgpass_escape_backslash_to: '\\'
 
-pgpass_escape_colon_from: ':'
 
-pgpass_escape_colon_to: '\:'
 
 pg_psql_var_name: pw
 

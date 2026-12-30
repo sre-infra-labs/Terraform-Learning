@@ -10,7 +10,7 @@ Values come from `envs/root-main.tf` and `modules/ec2`.
 - Security group `my-postgres-sg` with ingress tcp/22 and tcp/5432 from `0.0.0.0/0`, and allow-all egress
 - Root volume: 8 GiB gp3 (fixed in the module)
 - Public IP, because the subnet name contains "public"
-- First-boot setup through cloud-init: the `ansible` user, a `sudo-nopw` group, and SSH keys copied from the default login user
+- First-boot setup through cloud-init: the `ec2-user` login (created on floci), a `sudo-nopw` group, and SSH keys seeded from `root` when `ec2-user` has none
 - `hosts.yaml` in the env directory updated with the instance IP and `floci_active`, by a `local-exec` step
 
 ## Prerequisites
@@ -20,7 +20,7 @@ These must exist before `terraform apply`. Terraform does not create them.
 - A VPC tagged `Name = my-vpc`
 - A subnet tagged `Name = public-subnet-az1` in that VPC
 - An EC2 key pair named `ssh-key` (`var.ssh_key_name`). The local `.pem` file is `~/.ssh/<aws|floci>-ssh-key.pem`.
-- Optional: an ansible password, set with `export TF_VAR_ansible_password='...'`
+- Optional: an `ec2-user` password, set with `export TF_VAR_ansible_password='...'`
 
 ## Environments
 

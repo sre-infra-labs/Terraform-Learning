@@ -12,8 +12,8 @@ The module does not create the VPC, subnet, key pair, or existing security group
 - Creates a security group `<instance_name>-sg` for `ports_to_open`, with allow-all egress
 - Attaches the custom security group and any `sgs` to the primary network interface
 - Assigns a public IP when the subnet name contains "public"
-- Runs cloud-init first-boot setup: installs `nano`, `vim-enhanced`, and `less`; creates the `ansible` user; grants passwordless sudo to the `sudo-nopw` group; copies SSH keys from `ec2-user` or `root`
-- Optionally sets a password for the `ansible` user
+- Runs cloud-init first-boot setup: installs `nano`, `vim-enhanced`, and `less`; creates `ec2-user` if it does not exist (floci); grants passwordless sudo to the `sudo-nopw` group; seeds SSH keys from `root` only when `ec2-user` has none
+- Optionally sets a password for `ec2-user`
 - Waits for the instance status check to pass before finishing
 
 ## Usage
@@ -55,7 +55,7 @@ module "ec2" {
 | `sgs` | Names of existing security groups in the VPC to attach | `list(string)` | `[]` | no |
 | `ports_to_open` | Map of CIDR → rule name → `"proto/port"`, for example `"tcp/5432"` | `map(map(string))` | `null` | no |
 | `user_data` | Extra user data, appended after the module's setup script | `string` | `null` | no |
-| `ansible_password` | Password for the `ansible` user. Sensitive. | `string` | `null` | no |
+| `ansible_password` | Password for the `ec2-user` login. Sensitive. | `string` | `null` | no |
 
 ## Outputs
 

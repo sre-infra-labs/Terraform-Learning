@@ -22,6 +22,13 @@ mode_dir: "0755"
 mode_dir_private: "0700"
 mode_file: "0644"
 mode_binary: "0755"
+mode_file_private: "0600"
+
+# .pgpass escaping (pg_configure, user_env)
+pgpass_escape_backslash_from: '\'
+pgpass_escape_backslash_to: '\\'
+pgpass_escape_colon_from: ':'
+pgpass_escape_colon_to: '\:'
 
 # OS users and commands
 root_user: root

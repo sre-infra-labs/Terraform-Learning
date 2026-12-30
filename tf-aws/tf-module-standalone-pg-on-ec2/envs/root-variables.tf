@@ -36,7 +36,7 @@ variable "ssh_key_name" {
 # Set with: export TF_VAR_ansible_password='...'
 # Later, replace with a Secrets Manager lookup.
 variable "ansible_password" {
-  description = "Password for the ansible user on the instance (optional)"
+  description = "Password for the ec2-user login on the instance (optional)"
   type        = string
   default     = null
   sensitive   = true

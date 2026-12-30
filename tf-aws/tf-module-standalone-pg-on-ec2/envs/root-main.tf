@@ -18,7 +18,7 @@ locals {
   account_id          = data.aws_caller_identity.current.account_id
   is_emulator_active  = local.account_id == "000000000000" ? true : false
   ssh_key_filename    = "${local.is_emulator_active?"floci":"aws"}-${var.ssh_key_name}.pem"
-  ssh_user            = local.is_emulator_active ? "root" : "ec2-user"
+  ssh_user            = "ec2-user"
 
   pg_major_version    = 17
 

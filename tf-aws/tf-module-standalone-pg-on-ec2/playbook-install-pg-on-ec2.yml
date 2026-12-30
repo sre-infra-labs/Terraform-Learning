@@ -11,8 +11,8 @@
     - vars/dba_vars.yml
 
   tasks:
-    # Try the ansible user with sudo first
-    - name: Check the ansible user can log in and use sudo
+    # Try ec2-user with sudo first
+    - name: Check ec2-user can log in and use sudo
       ansible.builtin.command: id -u
       changed_when: false
       ignore_unreachable: true
@@ -51,10 +51,21 @@
       ansible.builtin.include_role:
         name: pg_configure
 
+    # ~/.bashrc, ~/.custom_vars (TF_VAR_db_master_password) and ~/.pgpass for ec2-user
+    - name: Set up ec2-user environment (.bashrc, .custom_vars, .pgpass)
+      ansible.builtin.include_role:
+        name: user_env
+
     - name: Final Tasks (floci emulator)
       ansible.builtin.include_role:
         name: floci_final_step
       when: floci_active | bool
+
+    - name: Show ssh command to connect to the instance from this machine
+      ansible.builtin.debug:
+        msg:
+          - "SSH to the instance:"
+          - "ssh {{ ansible_user }}@{{ ansible_host }} -i ~/.ssh/{{ 'floci' if floci_active | bool else 'aws' }}-ssh-key.pem"
 
     # Password is not printed; export it from TF_VAR_my_password or type it at the prompt
     - name: Show psql command to connect from this machine

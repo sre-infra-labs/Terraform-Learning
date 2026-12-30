@@ -92,7 +92,7 @@ variable "ssh_port_check" {
 }
 
 variable "ansible_password" {
-  description = "Password for the ansible user (optional; set via TF_VAR_ansible_password)"
+  description = "Password for the ec2-user login (optional; set via TF_VAR_ansible_password)"
   type        = string
   default     = null
   sensitive   = true

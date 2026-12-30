@@ -11,12 +11,12 @@ output "ec2_details" {
   value = module.ec2.ec2_details
 }
 
-output "ssh_connection" {
+output "ec2_ssh_connection" {
   description = "ssh connection command"
   value = " ssh ${local.ssh_user}@${local.ansible_host_ip} -i ~/.ssh/${local.ssh_key_filename} "
 }
 
-output "postgres_connection" {
+output "ec2_postgres_connection" {
   description = "postgres connection command"
   value = " PGPASSWORD=\"$TF_VAR_my_password\" psql -h ${local.ansible_host_ip} -p 5432 -U postgres -d postgres "
 }
