@@ -21,15 +21,50 @@
     group: "{{ pg_user }}"
     mode: "{{ mode_dir_private }}"
 
+# Tell the packaged unit where the data directory is (systemd reads PGDATA from its environment)
+- name: Create systemd drop-in directory for the PostgreSQL service
+  ansible.builtin.file:
+    path: "{{ pg_systemd_dropin_dir }}"
+    state: directory
+    mode: "{{ mode_dir }}"
+
+- name: Point the PostgreSQL service at the data directory
+  ansible.builtin.template:
+    src: pgdata-override.conf.j2
+    dest: "{{ pg_systemd_dropin_dir }}/{{ pg_systemd_dropin_name }}"
+    owner: "{{ root_user }}"
+    group: "{{ root_user }}"
+    mode: "{{ mode_file }}"
+  register: pgdata_dropin
+
+- name: Reload systemd units
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  when: pgdata_dropin.changed
+
 - name: Check whether the database cluster is already initialised
   ansible.builtin.stat:
     path: "{{ pg_data_dir }}/PG_VERSION"
   register: pg_version_file
 
-# postgresql-setup creates the cluster where the systemd unit looks for it
+# initdb with -D writes the cluster to the same path the unit now reads
 - name: Initialise database cluster
-  ansible.builtin.command: "{{ pg_systemd_initdb_cmd }}"
+  ansible.builtin.command:
+    argv:
+      - "{{ runuser_cmd }}"
+      - -u
+      - "{{ pg_user }}"
+      - --
+      - "{{ pg_bin_dir }}/{{ pg_initdb_bin }}"
+      - -D
+      - "{{ pg_data_dir }}"
   when: not pg_version_file.stat.exists
+
+- name: Restart PostgreSQL if the data directory setting changed
+  ansible.builtin.systemd_service:
+    name: "{{ pg_service_name }}"
+    state: restarted
+  when: pgdata_dropin.changed
 
 - name: Start and enable PostgreSQL service
   ansible.builtin.systemd_service:
@@ -50,6 +85,21 @@
   register: pg_check
   changed_when: false
 
+# Confirms the running server uses the data directory we configured
+- name: Verify the server data directory
+  ansible.builtin.command:
+    argv:
+      - "{{ runuser_cmd }}"
+      - -u
+      - "{{ pg_user }}"
+      - --
+      - "{{ pg_bin_dir }}/{{ pg_psql_bin }}"
+      - -tAc
+      - "{{ pg_show_data_dir_sql }}"
+  register: pg_datadir_check
+  changed_when: false
+  failed_when: pg_datadir_check.stdout != pg_data_dir
+
 - name: Show PostgreSQL version
   ansible.builtin.debug:
-    msg: "{{ pg_check.stdout }}"
+    msg: "{{ pg_check.stdout }} (data: {{ pg_datadir_check.stdout }})"

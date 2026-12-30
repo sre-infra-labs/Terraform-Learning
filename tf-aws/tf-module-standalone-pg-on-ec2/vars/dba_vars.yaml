@@ -1,10 +1,12 @@
 ---
 # All variables for the standalone PostgreSQL playbook. Task files reference these; they contain no literals.
-# Inventory (hosts.yaml) owns pg_major_version, pg_data_dir, floci_active and the connection details,
-# so they are not repeated here: a play's vars_files would override the inventory values.
+# Inventory (hosts.yaml) owns pg_major_version, floci_active and the connection details.
+# pg_data_dir is set here for both environments: vars_files take precedence over the
+# inventory value, so the hosts file's pg_data_dir is no longer used.
 
 # ---- PostgreSQL service and connection ----
 pg_service_name: postgresql
+pg_data_dir: "/var/lib/pgsql/{{ pg_major_version }}/data"
 pg_password_env_var: TF_VAR_my_password
 pg_port: 5432
 pg_user: postgres
@@ -67,6 +69,9 @@ git_tmp_prefix: git-repo-packages-
 git_asset_default_tail: "-.*-{{ ansible_architecture }}-unknown-linux-musl[.]tar[.]gz$"
 
 # ---- PostgreSQL install (aws_install_pg, floci_install_pg) ----
+pg_systemd_dropin_dir: "/etc/systemd/system/{{ pg_service_name }}.service.d"
+pg_systemd_dropin_name: pgdata.conf
+pg_show_data_dir_sql: "show data_directory;"
 pg_server_package: "postgresql{{ pg_major_version }}-server"
 pg_rpm_files_cmd: "rpm -ql {{ pg_server_package }}"
 pg_bin_initdb_regex: '.*/initdb$'

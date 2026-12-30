@@ -1,0 +1,4 @@
+# Managed by Ansible (role aws_install_pg). Points the packaged PostgreSQL unit at the
+# versioned data directory, the same path the floci role uses.
+[Service]
+Environment=PGDATA={{ pg_data_dir }}
