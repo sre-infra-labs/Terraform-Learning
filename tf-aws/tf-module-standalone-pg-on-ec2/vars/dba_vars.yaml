@@ -1,120 +1,40 @@
 ---
-# All variables for the standalone PostgreSQL playbook. Task files reference these; they contain no literals.
+# Playbook-wide variables: used by the playbook or by more than one role.
+# Role-only settings live in roles/<role>/defaults/main.yml.
 # Inventory (hosts.yaml) owns pg_major_version, floci_active and the connection details.
 # pg_data_dir is set here for both environments: vars_files take precedence over the
 # inventory value, so the hosts file's pg_data_dir is no longer used.
 
-# ---- PostgreSQL service and connection ----
+# PostgreSQL service and connection
 pg_service_name: postgresql
-pg_data_dir: "/var/lib/pgsql/{{ pg_major_version }}/data"
 pg_password_env_var: TF_VAR_my_password
 pg_port: 5432
 pg_user: postgres
 pg_db_name: postgres
+
+# Data and log paths
+pg_data_dir: "/var/lib/pgsql/{{ pg_major_version }}/data"
 pg_log_dir: /var/log/postgresql
 pg_log_file: "{{ pg_log_dir }}/postgresql-{{ pg_major_version }}.log"
 
-# ---- file modes ----
+# File modes
 mode_dir: "0755"
 mode_dir_private: "0700"
-mode_dir_socket: "0775"
 mode_file: "0644"
-mode_file_private: "0600"
 mode_binary: "0755"
-mode_exec_add: "u+x"
-mode_preserve: preserve
 
-# ---- OS users and commands ----
+# OS users and commands
 root_user: root
 runuser_cmd: runuser
 loopback_host: 127.0.0.1
 
-# ---- AWS CLI and GitHub release installs (floci_install_utils) ----
-utils_base_packages:
-  - tar
-  - gzip
-  - bzip2
-  - xz
-  - zip
-  - unzip
-  - findutils
-  - which
-  - less
-  - procps-ng        # ps, top, free
-  - iproute          # ip, ss
-  - sudo
-  - util-linux       # mount, lsblk, blkid
-  - e2fsprogs        # mkfs.ext4, e2fsck (needed to format an attached EBS volume)
-  - groff            # reading help documents
-  - mandoc           # for man command
-  - iputils          # ping
-utils_extra_packages:
-  - nano
-  - vim-enhanced     # provides the 'vim' command on AL2023
-  - curl             # replaces curl-minimal, which ships on AL2023
-  - openssh-clients  # provides scp, ssh, ssh-keygen
-utils_packages: "{{ utils_base_packages + utils_extra_packages }}"
-git_repo_packages:
-  - name: bat
-    git_repo: https://github.com/sharkdp/bat/releases
-aws_cli_install_url: https://awscli.amazonaws.com/v2/install.sh
-aws_cli_install_args: "--system"
-bin_install_dir: /usr/local/bin
-github_api_base: https://api.github.com/repos
-github_accept_header: application/vnd.github+json
-github_url_prefix_regex: '^https://github[.]com/'
-github_releases_suffix_regex: '/releases.*$'
-release_tag_prefix_regex: '^v'
-git_tmp_prefix: git-repo-packages-
-git_asset_default_tail: "-.*-{{ ansible_architecture }}-unknown-linux-musl[.]tar[.]gz$"
-
-# ---- PostgreSQL install (aws_install_pg, floci_install_pg) ----
-pg_systemd_dropin_dir: "/etc/systemd/system/{{ pg_service_name }}.service.d"
-pg_systemd_dropin_name: pgdata.conf
-pg_show_data_dir_sql: "show data_directory;"
+# PostgreSQL packages and binaries
 pg_server_package: "postgresql{{ pg_major_version }}-server"
 pg_rpm_files_cmd: "rpm -ql {{ pg_server_package }}"
 pg_bin_initdb_regex: '.*/initdb$'
 pg_initdb_bin: initdb
 pg_ctl_bin: pg_ctl
 pg_psql_bin: psql
-pg_socket_dir: /var/run/postgresql
-pg_systemd_initdb_cmd: "/usr/bin/postgresql-setup --initdb"
+
+# SQL
 pg_version_sql: "select version();"
-
-# ---- PostgreSQL configuration (pg_configure) ----
-pg_passwd_db: passwd
-pg_home_field_index: 4
-pg_conf_name: postgresql.conf
-pg_hba_name: pg_hba.conf
-pg_listen_regexp: "^#?\\s*listen_addresses\\s*="
-pg_listen_line: "listen_addresses = '*'"
-pg_scram_regexp: "^#?\\s*password_encryption\\s*="
-pg_scram_line: "password_encryption = 'scram-sha-256'"
-pg_hba_marker: "# {mark} ANSIBLE MANAGED: TCP scram-sha-256"
-pg_hba_tcp_block: |
-  host    all    all    0.0.0.0/0    scram-sha-256
-  host    all    all    ::/0         scram-sha-256
-pg_restart_handler: "{{ 'restart postgresql (floci)' if floci_active | bool else 'restart postgresql (aws)' }}"
-pg_pgpass_name: .pgpass
-pg_pgpass_line: "*:*:*:{{ pg_user }}:{{ pg_password_escaped }}\n"
-pgpass_escape_backslash_from: '\'
-pgpass_escape_backslash_to: '\\'
-pgpass_escape_colon_from: ':'
-pgpass_escape_colon_to: '\:'
-pg_psql_var_name: pw
-pg_psql_on_error: "ON_ERROR_STOP=1"
-pg_alter_password_sql: "ALTER USER {{ pg_user }} PASSWORD :'{{ pg_psql_var_name }}';"
-pg_tcp_check_sql: "select 'tcp login ok';"
-
-# ---- floci emulator: autostart and final checks (floci_install_utils, floci_final_step) ----
-floci_autostart_script: /usr/local/sbin/floci-autostart.sh
-floci_autostart_log: /var/log/floci-autostart.log
-floci_profile_script: /etc/profile.d/floci-autostart.sh
-floci_pg_bin_dir: "{{ pg_bin_dir | default('/usr/bin') }}"
-floci_ssh_port: 22
-floci_pg_port: 5432
-autostart_started_marker: started
-wait_sshd_timeout: 30
-wait_pg_timeout: 60
-pg_final_check_sql: "select 'postgres ok';"

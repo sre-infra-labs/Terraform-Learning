@@ -1,0 +1,22 @@
+---
+# Defaults for this role only.
+
+floci_autostart_script: /usr/local/sbin/floci-autostart.sh
+
+floci_autostart_log: /var/log/floci-autostart.log
+
+floci_profile_script: /etc/profile.d/floci-autostart.sh
+
+floci_pg_bin_dir: "{{ pg_bin_dir | default('/usr/bin') }}"
+
+floci_ssh_port: 22
+
+floci_pg_port: 5432
+
+autostart_started_marker: started
+
+wait_sshd_timeout: 30
+
+wait_pg_timeout: 60
+
+pg_final_check_sql: "select 'postgres ok';"

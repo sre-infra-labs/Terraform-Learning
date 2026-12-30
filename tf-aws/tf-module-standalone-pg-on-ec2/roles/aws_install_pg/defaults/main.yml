@@ -1,0 +1,8 @@
+---
+# Defaults for this role only.
+
+pg_systemd_dropin_dir: "/etc/systemd/system/{{ pg_service_name }}.service.d"
+
+pg_systemd_dropin_name: pgdata.conf
+
+pg_show_data_dir_sql: "show data_directory;"

@@ -1,0 +1,6 @@
+---
+# Defaults for this role only.
+
+mode_dir_socket: "0775"
+
+pg_socket_dir: /var/run/postgresql
