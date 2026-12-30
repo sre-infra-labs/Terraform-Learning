@@ -42,7 +42,7 @@ terraform plan
 terraform apply
 ```
 
-After apply, `hosts.yaml` in the env directory holds the instance IP. Run the Ansible playbook `playbook-install-pg-on-ec2.yaml` against it with the matching `ansible.cfg` (`ansible.cfg.aws` or `ansible.cfg.floci`).
+After apply, `hosts.yaml` in the env directory holds the instance IP. Run the Ansible playbook `playbook-install-pg-on-ec2.yml` against it with the matching `ansible.cfg` (`ansible.cfg.aws` or `ansible.cfg.floci`).
 
 ## Outputs
 
