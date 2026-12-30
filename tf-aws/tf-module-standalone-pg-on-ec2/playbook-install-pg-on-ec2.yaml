@@ -7,6 +7,9 @@
   hosts: pg_servers
   gather_facts: false
 
+  vars_files:
+    - vars/dba_vars.yaml
+
   tasks:
     # Try the ansible user with sudo first
     - name: Check the ansible user can log in and use sudo
@@ -57,6 +60,6 @@
     - name: Show psql command to connect from this machine
       ansible.builtin.debug:
         msg:
-          - "Connect with (password from TF_VAR_my_password or the prompt):"
-          - "PGPASSWORD=\"$TF_VAR_my_password\" psql -h {{ ansible_host }} -p 5432 -U postgres -d postgres"
+          - "Connect with (password from {{ pg_password_env_var }} or the prompt):"
+          - "PGPASSWORD=\"${{ pg_password_env_var }}\" psql -h {{ ansible_host }} -p {{ pg_port }} -U {{ pg_user }} -d {{ pg_db_name }}"
 

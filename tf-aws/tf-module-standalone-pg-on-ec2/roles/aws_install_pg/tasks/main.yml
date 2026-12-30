@@ -1,25 +1,25 @@
 ---
 - name: Install PostgreSQL server package
   ansible.builtin.dnf:
-    name: "postgresql{{ pg_major_version }}-server"
+    name: "{{ pg_server_package }}"
     state: present
 
 - name: List files installed by the PostgreSQL server package
-  ansible.builtin.command: rpm -ql postgresql{{ pg_major_version }}-server
+  ansible.builtin.command: "{{ pg_rpm_files_cmd }}"
   register: pg_files
   changed_when: false
 
 - name: Set the PostgreSQL bin directory (directory containing initdb)
   ansible.builtin.set_fact:
-    pg_bin_dir: "{{ (pg_files.stdout_lines | select('match', '.*/initdb$') | first) | regex_replace('/[^/]*$', '') }}"
+    pg_bin_dir: "{{ (pg_files.stdout_lines | select('match', pg_bin_initdb_regex) | first) | regex_replace('/[^/]*$', '') }}"
 
 - name: Create data directory owned by postgres
   ansible.builtin.file:
     path: "{{ pg_data_dir }}"
     state: directory
-    owner: postgres
-    group: postgres
-    mode: "0700"
+    owner: "{{ pg_user }}"
+    group: "{{ pg_user }}"
+    mode: "{{ mode_dir_private }}"
 
 - name: Check whether the database cluster is already initialised
   ansible.builtin.stat:
@@ -28,7 +28,7 @@
 
 # postgresql-setup creates the cluster where the systemd unit looks for it
 - name: Initialise database cluster
-  ansible.builtin.command: /usr/bin/postgresql-setup --initdb
+  ansible.builtin.command: "{{ pg_systemd_initdb_cmd }}"
   when: not pg_version_file.stat.exists
 
 - name: Start and enable PostgreSQL service
@@ -38,8 +38,15 @@
     enabled: true
 
 - name: Verify PostgreSQL is answering queries
-  ansible.builtin.command: >
-    runuser -u postgres -- {{ pg_bin_dir }}/psql -tAc 'select version();'
+  ansible.builtin.command:
+    argv:
+      - "{{ runuser_cmd }}"
+      - -u
+      - "{{ pg_user }}"
+      - --
+      - "{{ pg_bin_dir }}/{{ pg_psql_bin }}"
+      - -tAc
+      - "{{ pg_version_sql }}"
   register: pg_check
   changed_when: false
 

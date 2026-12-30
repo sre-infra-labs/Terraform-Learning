@@ -8,15 +8,15 @@
 - name: restart postgresql (floci)
   ansible.builtin.command:
     argv:
-      - runuser
+      - "{{ runuser_cmd }}"
       - -u
-      - postgres
+      - "{{ pg_user }}"
       - --
-      - "{{ pg_bin_dir }}/pg_ctl"
+      - "{{ pg_bin_dir }}/{{ pg_ctl_bin }}"
       - -D
       - "{{ pg_data_dir }}"
       - -m
       - fast
       - -l
-      - "/var/log/postgresql/postgresql-{{ pg_major_version }}.log"
+      - "{{ pg_log_file }}"
       - restart

@@ -16,44 +16,42 @@
 # .pgpass format: backslash and colon must be escaped
 - name: Escape password for .pgpass format
   ansible.builtin.set_fact:
-    pg_password_escaped: '{{ pg_password | replace("\\", "\\\\") | replace(":", "\\:") }}'
+    pg_password_escaped: "{{ pg_password | replace(pgpass_escape_backslash_from, pgpass_escape_backslash_to) | replace(pgpass_escape_colon_from, pgpass_escape_colon_to) }}"
   no_log: true
 
 - name: Get postgres user home directory
   ansible.builtin.getent:
-    database: passwd
-    key: postgres
+    database: "{{ pg_passwd_db }}"
+    key: "{{ pg_user }}"
 
 - name: Set postgres home directory fact
   ansible.builtin.set_fact:
-    pg_home: "{{ getent_passwd.postgres[4] }}"
+    pg_home: "{{ getent_passwd[pg_user][pg_home_field_index] }}"
 
 # Listen on all interfaces
 - name: Listen on all addresses
   ansible.builtin.lineinfile:
-    path: "{{ pg_data_dir }}/postgresql.conf"
-    regexp: "^#?\\s*listen_addresses\\s*="
-    line: "listen_addresses = '*'"
-  notify: "{{ 'restart postgresql (floci)' if floci_active | bool else 'restart postgresql (aws)' }}"
+    path: "{{ pg_data_dir }}/{{ pg_conf_name }}"
+    regexp: "{{ pg_listen_regexp }}"
+    line: "{{ pg_listen_line }}"
+  notify: "{{ pg_restart_handler }}"
 
 - name: Use scram-sha-256 password encryption
   ansible.builtin.lineinfile:
-    path: "{{ pg_data_dir }}/postgresql.conf"
-    regexp: "^#?\\s*password_encryption\\s*="
-    line: "password_encryption = 'scram-sha-256'"
-  notify: "{{ 'restart postgresql (floci)' if floci_active | bool else 'restart postgresql (aws)' }}"
+    path: "{{ pg_data_dir }}/{{ pg_conf_name }}"
+    regexp: "{{ pg_scram_regexp }}"
+    line: "{{ pg_scram_line }}"
+  notify: "{{ pg_restart_handler }}"
 
 # Put the TCP rules first: pg_hba.conf uses the first matching line,
 # and the default 127.0.0.1 / ::1 lines are 'trust'.
 - name: Allow all TCP connections with scram-sha-256
   ansible.builtin.blockinfile:
-    path: "{{ pg_data_dir }}/pg_hba.conf"
-    marker: "# {mark} ANSIBLE MANAGED: TCP scram-sha-256"
+    path: "{{ pg_data_dir }}/{{ pg_hba_name }}"
+    marker: "{{ pg_hba_marker }}"
     insertbefore: BOF
-    block: |
-      host    all    all    0.0.0.0/0    scram-sha-256
-      host    all    all    ::/0         scram-sha-256
-  notify: "{{ 'restart postgresql (floci)' if floci_active | bool else 'restart postgresql (aws)' }}"
+    block: "{{ pg_hba_tcp_block }}"
+  notify: "{{ pg_restart_handler }}"
 
 - name: Restart PostgreSQL if configuration changed
   ansible.builtin.meta: flush_handlers
@@ -63,41 +61,41 @@
 - name: Set password for postgres user
   ansible.builtin.command:
     argv:
-      - runuser
+      - "{{ runuser_cmd }}"
       - -u
-      - postgres
+      - "{{ pg_user }}"
       - --
-      - "{{ pg_bin_dir }}/psql"
+      - "{{ pg_bin_dir }}/{{ pg_psql_bin }}"
       - -v
-      - ON_ERROR_STOP=1
+      - "{{ pg_psql_on_error }}"
       - -v
-      - "pw={{ pg_password }}"
-    stdin: "ALTER USER postgres PASSWORD :'pw';"
+      - "{{ pg_psql_var_name }}={{ pg_password }}"
+    stdin: "{{ pg_alter_password_sql }}"
   no_log: true
   changed_when: true
 
 # ~/.pgpass: escape backslash and colon as the format requires
 - name: Write ~/.pgpass for postgres user
   ansible.builtin.copy:
-    dest: "{{ pg_home }}/.pgpass"
-    content: "*:*:*:postgres:{{ pg_password_escaped }}\n"
-    owner: postgres
-    group: postgres
-    mode: "0600"
+    dest: "{{ pg_home }}/{{ pg_pgpass_name }}"
+    content: "{{ pg_pgpass_line }}"
+    owner: "{{ pg_user }}"
+    group: "{{ pg_user }}"
+    mode: "{{ mode_file_private }}"
   no_log: true
 
 - name: Verify TCP login as postgres with scram-sha-256
   ansible.builtin.command:
     argv:
-      - runuser
+      - "{{ runuser_cmd }}"
       - -u
-      - postgres
+      - "{{ pg_user }}"
       - --
-      - "{{ pg_bin_dir }}/psql"
+      - "{{ pg_bin_dir }}/{{ pg_psql_bin }}"
       - -h
-      - 127.0.0.1
+      - "{{ loopback_host }}"
       - -tAc
-      - "select 'tcp login ok';"
+      - "{{ pg_tcp_check_sql }}"
   register: pg_tcp_check
   changed_when: false
 

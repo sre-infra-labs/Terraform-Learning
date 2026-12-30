@@ -1,33 +1,33 @@
 ---
 - name: Install PostgreSQL server package
   ansible.builtin.dnf:
-    name: "postgresql{{ pg_major_version }}-server"
+    name: "{{ pg_server_package }}"
     state: present
 
 - name: List files installed by the PostgreSQL server package
-  ansible.builtin.command: rpm -ql postgresql{{ pg_major_version }}-server
+  ansible.builtin.command: "{{ pg_rpm_files_cmd }}"
   register: pg_files
   changed_when: false
 
 - name: Set the PostgreSQL bin directory (directory containing initdb)
   ansible.builtin.set_fact:
-    pg_bin_dir: "{{ (pg_files.stdout_lines | select('match', '.*/initdb$') | first) | regex_replace('/[^/]*$', '') }}"
+    pg_bin_dir: "{{ (pg_files.stdout_lines | select('match', pg_bin_initdb_regex) | first) | regex_replace('/[^/]*$', '') }}"
 
 - name: Create data directory owned by postgres
   ansible.builtin.file:
     path: "{{ pg_data_dir }}"
     state: directory
-    owner: postgres
-    group: postgres
-    mode: "0700"
+    owner: "{{ pg_user }}"
+    group: "{{ pg_user }}"
+    mode: "{{ mode_dir_private }}"
 
 - name: Create log directory owned by postgres
   ansible.builtin.file:
     path: "{{ pg_log_dir }}"
     state: directory
-    owner: postgres
-    group: postgres
-    mode: "0755"
+    owner: "{{ pg_user }}"
+    group: "{{ pg_user }}"
+    mode: "{{ mode_dir }}"
 
 - name: Check whether the database cluster is already initialised
   ansible.builtin.stat:
@@ -36,12 +36,12 @@
 
 - name: Initialise database cluster
   ansible.builtin.command: >
-    runuser -u postgres -- {{ pg_bin_dir }}/initdb -D {{ pg_data_dir }}
+    {{ runuser_cmd }} -u {{ pg_user }} -- {{ pg_bin_dir }}/{{ pg_initdb_bin }} -D {{ pg_data_dir }}
   when: not pg_version_file.stat.exists
 
 - name: Check whether PostgreSQL is running
   ansible.builtin.command: >
-    runuser -u postgres -- {{ pg_bin_dir }}/pg_ctl -D {{ pg_data_dir }} status
+    {{ runuser_cmd }} -u {{ pg_user }} -- {{ pg_bin_dir }}/{{ pg_ctl_bin }} -D {{ pg_data_dir }} status
   register: pg_status
   failed_when: false
   changed_when: false
@@ -49,20 +49,27 @@
 # systemd normally creates the socket directory; floci has no systemd
 - name: Create socket directory for PostgreSQL
   ansible.builtin.file:
-    path: /var/run/postgresql
+    path: "{{ pg_socket_dir }}"
     state: directory
-    owner: postgres
-    group: postgres
-    mode: "0775"
+    owner: "{{ pg_user }}"
+    group: "{{ pg_user }}"
+    mode: "{{ mode_dir_socket }}"
 
 - name: Start PostgreSQL with pg_ctl (no systemd in floci)
   ansible.builtin.command: >
-    runuser -u postgres -- {{ pg_bin_dir }}/pg_ctl -D {{ pg_data_dir }} -l {{ pg_log_file }} start
+    {{ runuser_cmd }} -u {{ pg_user }} -- {{ pg_bin_dir }}/{{ pg_ctl_bin }} -D {{ pg_data_dir }} -l {{ pg_log_file }} start
   when: pg_status.rc != 0
 
 - name: Verify PostgreSQL is answering queries
-  ansible.builtin.command: >
-    runuser -u postgres -- {{ pg_bin_dir }}/psql -tAc 'select version();'
+  ansible.builtin.command:
+    argv:
+      - "{{ runuser_cmd }}"
+      - -u
+      - "{{ pg_user }}"
+      - --
+      - "{{ pg_bin_dir }}/{{ pg_psql_bin }}"
+      - -tAc
+      - "{{ pg_version_sql }}"
   register: pg_check
   changed_when: false
 

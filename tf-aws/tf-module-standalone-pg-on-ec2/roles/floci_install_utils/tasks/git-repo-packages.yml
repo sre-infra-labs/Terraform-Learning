@@ -1,23 +1,24 @@
 ---
 # Installs binaries published as .tar.gz assets on a GitHub releases page.
 # Each git_repo_packages entry needs:
-#   name      - binary name; it is installed as /usr/local/bin/<name>
+#   name      - binary name; it is installed as {{ bin_install_dir }}/<name>
 #   git_repo  - the repo's releases URL, e.g. https://github.com/sharkdp/bat/releases
 # Optional:
 #   asset_pattern - regex the release asset name must match
-#                   (default: <name>-*-<arch>-unknown-linux-musl.tar.gz)
+#                   (default: <name>{{ git_asset_default_tail }})
+# Static values (URLs, regexes, modes, paths) are in vars/dba_vars.yaml.
 
 - name: Create a temporary working directory
   ansible.builtin.tempfile:
     state: directory
-    prefix: git-repo-packages-
+    prefix: "{{ git_tmp_prefix }}"
   register: git_tmp
 
 - name: Get the latest release metadata from GitHub
   ansible.builtin.uri:
-    url: "https://api.github.com/repos/{{ item.git_repo | regex_replace('^https://github[.]com/', '') | regex_replace('/releases.*$', '') }}/releases/latest"
+    url: "{{ github_api_base }}/{{ item.git_repo | regex_replace(github_url_prefix_regex, '') | regex_replace(github_releases_suffix_regex, '') }}/releases/latest"
     headers:
-      Accept: application/vnd.github+json
+      Accept: "{{ github_accept_header }}"
   loop: "{{ git_repo_packages }}"
   loop_control:
     label: "{{ item.name }}"
@@ -42,11 +43,11 @@
     url: "{{ asset.browser_download_url }}"
     dest: "{{ git_tmp.path }}/{{ asset.name }}"
   vars:
-    asset: "{{ item[1].json.assets | selectattr('name', 'match', item[0].asset_pattern | default(item[0].name ~ '-.*-' ~ ansible_architecture ~ '-unknown-linux-musl[.]tar[.]gz$')) | first }}"
+    asset: "{{ item[1].json.assets | selectattr('name', 'match', item[0].asset_pattern | default(item[0].name ~ git_asset_default_tail)) | first }}"
   loop: "{{ git_repo_items }}"
   loop_control:
     label: "{{ item[0].name }}"
-  when: (item[1].json.tag_name | regex_replace('^v', '')) not in item[2].stdout
+  when: (item[1].json.tag_name | regex_replace(release_tag_prefix_regex, '')) not in item[2].stdout
 
 - name: Extract the release archive for each missing or outdated binary
   ansible.builtin.unarchive:
@@ -54,11 +55,11 @@
     dest: "{{ git_tmp.path }}"
     remote_src: true
   vars:
-    asset: "{{ item[1].json.assets | selectattr('name', 'match', item[0].asset_pattern | default(item[0].name ~ '-.*-' ~ ansible_architecture ~ '-unknown-linux-musl[.]tar[.]gz$')) | first }}"
+    asset: "{{ item[1].json.assets | selectattr('name', 'match', item[0].asset_pattern | default(item[0].name ~ git_asset_default_tail)) | first }}"
   loop: "{{ git_repo_items }}"
   loop_control:
     label: "{{ item[0].name }}"
-  when: (item[1].json.tag_name | regex_replace('^v', '')) not in item[2].stdout
+  when: (item[1].json.tag_name | regex_replace(release_tag_prefix_regex, '')) not in item[2].stdout
 
 - name: Locate each binary in the extracted files
   ansible.builtin.find:
@@ -70,7 +71,7 @@
   loop_control:
     label: "{{ item[0].name }}"
   register: git_found
-  when: (item[1].json.tag_name | regex_replace('^v', '')) not in item[2].stdout
+  when: (item[1].json.tag_name | regex_replace(release_tag_prefix_regex, '')) not in item[2].stdout
 
 - name: Fail if a binary is missing from its release archive
   ansible.builtin.assert:
@@ -83,11 +84,11 @@
     label: "{{ item.item[0].name }}"
   when: item.skipped is not defined
 
-- name: Install each binary into /usr/local/bin
+- name: Install each binary into the bin install directory
   ansible.builtin.copy:
     src: "{{ item.files[0].path }}"
-    dest: "/usr/local/bin/{{ item.item[0].name }}"
-    mode: "0755"
+    dest: "{{ bin_install_dir }}/{{ item.item[0].name }}"
+    mode: "{{ mode_binary }}"
     remote_src: true
   loop: "{{ git_found.results }}"
   loop_control:

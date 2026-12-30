@@ -17,7 +17,7 @@
 - name: Install AWS CLI v2 system-wide with the official installer
   ansible.builtin.shell: |
     set -o pipefail
-    curl -fsSL https://awscli.amazonaws.com/v2/install.sh | sudo bash -s -- --system
+    curl -fsSL {{ aws_cli_install_url }} | sudo bash -s -- {{ aws_cli_install_args }}
   args:
     executable: /bin/bash
   when: aws_cli_check.rc != 0

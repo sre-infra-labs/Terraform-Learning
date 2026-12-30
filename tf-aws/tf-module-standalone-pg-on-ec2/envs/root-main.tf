@@ -5,6 +5,13 @@ locals {
     "0.0.0.0/0" = {
       "postgres"  = "tcp/5432"
       "ssh"       = "tcp/22"
+      "pgadmin"   = "tcp/8080"
+      "rdp"       = "tcp/3389"
+      "test"      = "tcp/8082"
+    },
+    "10.0.0.0/16" = {
+      "mysql"     = "tcp/3306"
+
     }
   }
 
@@ -38,7 +45,7 @@ data "aws_region" "current" {}
 
 # Created by tf-module-configure-after-rebuild (envs/iam-pgbackrest-s3.tf). Looked up by name so
 # this module does not need the other module's state. Apply that module first.
-data "aws_iam_instance_profile" "pgbackrest" {
+data "aws_iam_instance_profile" "profile" {
   name = "pgbackrest-on-ec2-access-s3-profile"
 }
 
@@ -62,7 +69,7 @@ module "ec2" {
   ports_to_open   = local.ports_to_open
   owner           = var.owner_email
   ansible_password = var.ansible_password
-  iam_instance_profile = data.aws_iam_instance_profile.pgbackrest.name
+  iam_instance_profile = data.aws_iam_instance_profile.profile.name
 
   # The 2/2 status-check wait is AWS-only; floci instances are usable as soon as they start.
   wait_for_status_checks = !local.is_emulator_active
