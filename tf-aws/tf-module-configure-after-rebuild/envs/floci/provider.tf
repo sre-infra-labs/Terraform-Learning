@@ -55,6 +55,7 @@ provider "aws" {
     dynamodb         = var.endpoint
     lambda           = var.endpoint
     iam              = var.endpoint
+    rolesanywhere    = var.endpoint
     sts              = var.endpoint
     ssm              = var.endpoint
     secretsmanager   = var.endpoint
