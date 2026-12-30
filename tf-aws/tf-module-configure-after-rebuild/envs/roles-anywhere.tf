@@ -4,6 +4,7 @@ module "roles_anywhere" {
 
   ca_certificate         = var.ca_certificate
   pgbackrest_bucket_name = aws_s3_bucket.main.bucket
+  cn_pgbackrest          = ["sqlbuntu","sqlred"]
 }
 
 

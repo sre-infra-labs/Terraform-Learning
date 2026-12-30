@@ -54,7 +54,7 @@ resource "aws_iam_role" "this" {
 
 # ---- pgbackrest: S3 access to one prefix only ----
 resource "aws_iam_role_policy" "pgbackrest_s3" {
-  name = "pgbackrest-s3"
+  name = "pgbackrest-s3-policy"
   role = aws_iam_role.this["pgbackrest"].id
 
   policy = jsonencode({

@@ -11,21 +11,21 @@ variable "ca_certificate" {
 
 # Dummy CNs for now. Replace with the real on-prem device CN when devices are provisioned.
 variable "cn_pgbackrest" {
-  description = "Certificate CN allowed to assume the pgbackrest role."
-  type        = string
-  default     = "dummy-onprem-pgbackrest"
+  description = "List of Certificate CN allowed to assume the pgbackrest role."
+  type        = list(string)
+  default     = ["dummy-onprem-pgbackrest"]
 }
 
 variable "cn_admin" {
-  description = "Certificate CN allowed to assume the admin role."
-  type        = string
-  default     = "dummy-onprem-admin"
+  description = "List of Certificate CN allowed to assume the admin role."
+  type        = list(string)
+  default     = ["dummy-onprem-admin"]
 }
 
 variable "cn_rds" {
-  description = "Certificate CN allowed to assume the RDS/Aurora IAM role."
-  type        = string
-  default     = "dummy-onprem-rds"
+  description = "List of Certificate CN allowed to assume the RDS/Aurora IAM role."
+  type        = list(string)
+  default     = ["dummy-onprem-rds"]
 }
 
 variable "pgbackrest_bucket_name" {
