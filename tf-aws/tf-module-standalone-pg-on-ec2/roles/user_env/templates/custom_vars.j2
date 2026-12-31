@@ -1,0 +1,12 @@
+# Managed by Ansible (role user_env). Sourced from ~/.bashrc of {{ env_user }}.
+# PostgreSQL connection settings for the local server (libpq reads the PG* variables).
+export PGHOST={{ loopback_host }}
+export PGPORT={{ pg_port }}
+export PGUSER={{ pg_user }}
+export PGPASSWORD={{ env_pg_password | quote }}
+export PGDATABASE={{ pg_db_name }}
+export PGDATA={{ pg_data_dir }}
+export PG_SERVICE={{ pg_service_name }}
+
+# Control-node master password, kept from the earlier setup
+export {{ env_db_password_env_var }}={{ env_db_password | quote }}

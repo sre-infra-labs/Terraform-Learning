@@ -78,9 +78,21 @@
 - name: Write ~/.pgpass for postgres user
   ansible.builtin.copy:
     dest: "{{ pg_home }}/{{ pg_pgpass_name }}"
-    content: "{{ pg_pgpass_line }}"
+    content: "{{ pg_pgpass_line }}\n"
     owner: "{{ pg_user }}"
     group: "{{ pg_user }}"
+    mode: "{{ mode_file_private }}"
+  no_log: true
+
+# ~/.pgpass of ec2-user (env_user): the postgres entry too. One line, matched by user name.
+- name: Write the postgres user entry in ~/.pgpass for ec2-user
+  ansible.builtin.lineinfile:
+    path: "{{ env_home }}/{{ pg_pgpass_name }}"
+    regexp: "^\\*:\\*:\\*:{{ pg_user }}:"
+    line: "{{ pg_pgpass_line }}"
+    create: true
+    owner: "{{ env_user }}"
+    group: "{{ env_user }}"
     mode: "{{ mode_file_private }}"
   no_log: true
 

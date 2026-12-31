@@ -11,25 +11,8 @@
     - vars/dba_vars.yml
 
   tasks:
-    # Try ec2-user with sudo first
-    - name: Check ec2-user can log in and use sudo
-      ansible.builtin.command: id -u
-      changed_when: false
-      ignore_unreachable: true
-      ignore_errors: true
-      register: probe_ansible
-
-    - name: Fall back to the default login user when ansible is not usable
-      ansible.builtin.set_fact:
-        ansible_user: "{{ fallback_user }}"
-        ansible_become: "{{ fallback_become }}"
-      when: (probe_ansible.failed | default(false)) or (probe_ansible.unreachable | default(false))
-
-    # meta tasks do not accept 'when', so this runs every time; it only closes the probe connection
-    - name: Reset connection so the chosen user takes effect
-      ansible.builtin.meta: reset_connection
-
-    - name: Gather facts as the user that will be used
+    # Connects only as ec2-user (ansible_user in hosts.yaml); sudo via ansible_become. No root fallback.
+    - name: Gather facts as ec2-user
       ansible.builtin.setup:
 
     - name: Install Utilities (floci emulator)
@@ -47,7 +30,7 @@
         name: floci_install_pg
       when: floci_active | bool
 
-    - name: Configure PostgreSQL (listen, pg_hba, postgres password, .pgpass)
+    - name: Configure PostgreSQL (listen, pg_hba, postgres password, postgres entry in ec2-user's .pgpass)
       ansible.builtin.include_role:
         name: pg_configure
 

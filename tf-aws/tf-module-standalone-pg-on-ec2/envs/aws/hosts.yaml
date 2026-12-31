@@ -9,12 +9,10 @@ all:
         # true  -> floci emulator (no systemd): aws_floci_role
         # false -> real AWS (systemd): aws_role
         floci_active: false
-        # Connect as ec2-user with sudo (Amazon Linux 2023 default user, passwordless sudo via sudo-nopw).
-        # The playbook falls back to fallback_user if that login or sudo fails.
+        # Connect only as ec2-user with sudo (Amazon Linux 2023 default user, passwordless sudo via sudo-nopw).
+        # No root fallback: if ec2-user cannot log in or sudo fails, the playbook fails.
         ansible_user: ec2-user
         ansible_become: true
-        fallback_user: "{{ 'root' if floci_active | bool else 'ec2-user' }}"
-        fallback_become: "{{ not (floci_active | bool) }}"
         # Same key pair for both users; file name matches the one Terraform writes to ~/.ssh
         ansible_ssh_private_key_file: "{{ lookup('env', 'HOME') }}/.ssh/{{ 'floci' if floci_active | bool else 'aws' }}-ssh-key.pem"
         pg_major_version: 17

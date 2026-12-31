@@ -4,22 +4,20 @@ all:
       hosts:
         pg-ec2:
           # Update from: terraform output ec2_details (public_ip / private IP)
-          ansible_host: 10.0.101.33
+          ansible_host: 10.0.101.36
       vars:
         # true  -> floci emulator (no systemd): aws_floci_role
         # false -> real AWS (systemd): aws_role
         floci_active: true
-        # Tried first: ec2-user with sudo. The playbook falls back to fallback_user
-        # if that login or sudo fails.
+        # Ansible connects only as ec2-user (created by the Terraform ec2 module on floci) and uses sudo.
+        # No root fallback: if ec2-user cannot log in or sudo fails, the playbook fails.
         ansible_user: ec2-user
         ansible_become: true
-        fallback_user: "{{ 'root' if floci_active | bool else 'ec2-user' }}"
-        fallback_become: "{{ not (floci_active | bool) }}"
         # Same key pair for both users; file name matches the one Terraform writes to ~/.ssh
         ansible_ssh_private_key_file: "{{ lookup('env', 'HOME') }}/.ssh/{{ 'floci' if floci_active | bool else 'aws' }}-ssh-key.pem"
         pg_major_version: 17
         # AWS: the AL2023 systemd unit reads /var/lib/pgsql/data. floci: versioned path (no systemd).
         pg_data_dir: "{{ '/var/lib/pgsql/' ~ pg_major_version ~ '/data' if floci_active | bool else '/var/lib/pgsql/data' }}"
-        ssh_command: 'ssh ec2-user@10.0.101.33 -i ~/.ssh/floci-ssh-key.pem'
-        psql_command: 'PGPASSWORD="$TF_VAR_my_password" psql -h 10.0.101.31 -p 5432 -U postgres -d postgres'
+        ssh_command: 'ssh ec2-user@10.0.101.36 -i ~/.ssh/floci-ssh-key.pem'
+        psql_command: 'PGPASSWORD="$TF_VAR_my_password" psql -h 10.0.101.33 -p 5432 -U postgres -d postgres'
 

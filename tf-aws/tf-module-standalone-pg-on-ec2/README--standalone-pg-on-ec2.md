@@ -29,7 +29,7 @@ These must exist before `terraform apply`. Terraform does not create them.
 | | AWS | Floci |
 |---|---|---|
 | Directory | `envs/aws` | `envs/floci` |
-| SSH user | `ec2-user` | `root` |
+| SSH user | `ec2-user` | `ec2-user` |
 | Key file | `~/.ssh/aws-ssh-key.pem` | `~/.ssh/floci-ssh-key.pem` |
 
 ## Deploy

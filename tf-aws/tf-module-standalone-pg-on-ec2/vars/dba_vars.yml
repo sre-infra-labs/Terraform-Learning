@@ -30,6 +30,10 @@ pgpass_escape_backslash_to: '\\'
 pgpass_escape_colon_from: ':'
 pgpass_escape_colon_to: '\:'
 
+# Login user whose home directory gets ~/.bashrc, ~/.custom_vars and ~/.pgpass (ec2-user on AWS and floci)
+env_user: ec2-user
+env_home: "/home/{{ env_user }}"
+
 # OS users and commands
 root_user: root
 runuser_cmd: runuser

@@ -28,7 +28,8 @@ pg_restart_handler: "{{ 'restart postgresql (floci)' if floci_active | bool else
 
 pg_pgpass_name: .pgpass
 
-pg_pgpass_line: "*:*:*:{{ pg_user }}:{{ pg_password_escaped }}\n"
+# Entry for the postgres user, written to postgres's ~/.pgpass and to ec2-user's ~/.pgpass
+pg_pgpass_line: "*:*:*:{{ pg_user }}:{{ pg_password_escaped }}"
 
 
 
